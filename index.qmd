@@ -8,6 +8,7 @@ execute:
 listing:
   id: solutions
   contents: # Make sure to update the rendered folders in _quarto.yml
+    - '2026/*/*.qmd'
     - '2025/*/*.qmd'
     - '2024/*/*.qmd'
     - '2023/*/*.qmd'
@@ -25,7 +26,7 @@ listing:
   sort-ui: [date]
 ---
 
-Welcome to my Advent of Code ~~blog~~ book! All of my solutions are in R with varying degrees of complexity and documentation.
+Welcome to my Advent of Code ~~blog~~ book! All of my solutions are in R with varying degrees of complexity and documentation and written 100% by me, a regular human being (with only some artificial parts installed (in my mouth and shoulders)).
 
 ::: {.callout-caution}
 
@@ -41,8 +42,8 @@ I'm currently trying to convert this from a Quarto Book to a Quarto Blog. There 
 #| output: false
 #| include: false
 library(quarto)
-years <- c(2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025)
-stars <- c(  43,   18,   16,   12,    8,   23,   26,   28,   16,   19,   14)
+years <- c(2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)
+stars <- c(  43,   18,   16,   12,    8,   23,   26,   28,   16,   19,   14,    2)
 
 mapply(\(y, s) {
   c("star" = rev(seq_len(s))) |>
