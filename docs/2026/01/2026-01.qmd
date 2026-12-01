@@ -1,0 +1,44 @@
+---
+title: "Dusty Shed"
+format: html
+date: "2026-12-01"
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+I didn't even bother staying up for this given how much of a mess last year's was and it turns out I should've because it was super easy.
+
+```{r}
+'input.txt' |>
+  readLines() |>
+  as.numeric() |>
+  table() |>
+  sort(decreasing = TRUE) |>
+  head(3) |>
+  names() |>
+  as.numeric() |>
+  prod()
+```
+
+## Part 2
+
+24 seconds and I wasn't even trying to go fast...
+
+```{r}
+'input.txt' |>
+  readLines() |>
+  as.numeric() |>
+  table() |>
+  sort() |>
+  head(3) |>
+  names() |>
+  as.numeric() |>
+  prod()
+```
