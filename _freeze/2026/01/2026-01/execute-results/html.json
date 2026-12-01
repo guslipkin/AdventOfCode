@@ -1,0 +1,15 @@
+{
+  "hash": "2c8bee94b14620a42c26b9a032cd2912",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Dusty Shed\"\nformat: html\ndate: \"2026-12-01\"\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\n\noptions(scipen = 999)\n```\n:::\n\n\n\n\n## Part 1\n\nI didn't even bother staying up for this given how much of a mess last year's was and it turns out I should've because it was super easy.\n\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\n'input.txt' |>\n  readLines() |>\n  as.numeric() |>\n  table() |>\n  sort(decreasing = TRUE) |>\n  head(3) |>\n  names() |>\n  as.numeric() |>\n  prod()\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 125968030\n```\n\n\n:::\n:::\n\n\n\n\n## Part 2\n\n24 seconds and I wasn't even trying to go fast...\n\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\n'input.txt' |>\n  readLines() |>\n  as.numeric() |>\n  table() |>\n  sort() |>\n  head(3) |>\n  names() |>\n  as.numeric() |>\n  prod()\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 40129375\n```\n\n\n:::\n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}
