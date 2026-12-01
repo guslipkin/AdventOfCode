@@ -102,7 +102,7 @@ mapply(\(y, s) {
       "My Advent of Code Star Chart\nTotal Stars: ",
       sum(stars),
       "/",
-      (10 * 50) + (1 * 24)
+      (10 * 50) + (2 * 24)
     ),
     hjust = 0
   ) -> p
