@@ -462,683 +462,46 @@
     "text": "Part 2\nThis took way too long for me. I was really struggling with the counting portion for some reason and it took a long time for me to internalize that x %in% y and which don’t actually count things. Might need to add that to mistlecode…\n\ndt |&gt;\n  dplyr::mutate('count' = purrr::map_int(.data$X1, \\(x) {\n    which(.data$X2 == x) |&gt; length()\n  })) |&gt;\n  dplyr::mutate('count' = .data$X1 * .data$count) |&gt;\n  dplyr::pull(.data$count) |&gt;\n  sum()\n\n[1] 21790168"
   },
   {
-    "objectID": "2018/06/2018-06.html",
-    "href": "2018/06/2018-06.html",
-    "title": "Chronal Coordinates",
+    "objectID": "2018/05/2018-05.html",
+    "href": "2018/05/2018-05.html",
+    "title": "Alchemical Reduction",
     "section": "",
-    "text": "library(data.table)\nlibrary(dbscan)\ndt &lt;- fread(\"input.txt\")\ncolnames(dt) &lt;- c(\"x\", \"y\")\ndt$x &lt;- dt$x + 1\ndt$y &lt;- dt$y + 1\ndt$id &lt;- 1:nrow(dt)\nhead(dt)\n\n       x     y    id\n   &lt;num&gt; &lt;num&gt; &lt;int&gt;\n1:   109   325     1\n2:    47    92     2\n3:   357   217     3\n4:   210   170     4\n5:   171   332     5\n6:   333   216     6"
+    "text": "library(stringi)\nlibrary(tidyverse)\nlibrary(data.table)\ndt &lt;- readLines(\"input.txt\")\ndt &lt;- unlist(strsplit(dt, \"\"))"
   },
   {
-    "objectID": "2018/06/2018-06.html#part-1",
-    "href": "2018/06/2018-06.html#part-1",
-    "title": "Chronal Coordinates",
+    "objectID": "2018/05/2018-05.html#part-1",
+    "href": "2018/05/2018-05.html#part-1",
+    "title": "Alchemical Reduction",
     "section": "Part 1",
-    "text": "Part 1\n\nsize &lt;- max(max(dt$x), max(dt$y))\nmat &lt;- matrix(NA, size, size)\nmat[as.matrix(dt[, 1:2])] &lt;- dt$id\n\nfor(x in 1:ncol(mat)) {\n  for(y in 1:nrow(mat)) {\n    distX &lt;- abs(x - dt$x)\n    distY &lt;- abs(y - dt$y)\n    dist &lt;- (distX + distY) / 2\n    closest &lt;- dist[dist == min(dist)]\n    mat[x,y] &lt;- ifelse(length(closest) == 1, which.min(dist), NA)\n  }\n}\n\nedges &lt;- unique(c(mat[1, ], mat[,1], mat[nrow(mat), ], mat[, ncol(mat)]))\nmat[mat %in% edges] &lt;- NA\nmax(table(mat))\n\n[1] 4166"
+    "text": "Part 1\n\nreduced &lt;- TRUE\nwhile(reduced) {\n  old &lt;- length(dt)\n  for (x in 1:(old - 1)) {\n    if (dt[x] != dt[x + 1] & toupper(dt[x]) == toupper(dt[x + 1])) {\n      dt[c(x, x + 1)] &lt;- \"\"\n      reduced &lt;- TRUE\n    }\n  }\n  dt &lt;- dt[dt != \"\"]\n  if(old == length(dt)) {\n    reduced &lt;- FALSE\n  }\n}\nlength(dt)\n\n[1] 10598"
   },
   {
-    "objectID": "2018/06/2018-06.html#part-2",
-    "href": "2018/06/2018-06.html#part-2",
-    "title": "Chronal Coordinates",
+    "objectID": "2018/05/2018-05.html#part-2",
+    "href": "2018/05/2018-05.html#part-2",
+    "title": "Alchemical Reduction",
     "section": "Part 2",
-    "text": "Part 2\n\ngrid &lt;- expand.grid(1:size, 1:size)\nsapply(1:nrow(grid), function(i) {\n  dist &lt;- abs(dt$x - grid$Var1[i]) + abs(dt$y - grid$Var2[i])\n  if(sum(dist) &lt; 10000) { return(i) }\n  else { return(NA) }\n}) |&gt; \n  na.exclude() |&gt;\n  length()\n\n[1] 42250"
+    "text": "Part 2\n\nsapply(1:26, function(l) {\n  tmp &lt;- stri_replace_all_regex(dt, paste0(letters[l], \"|\", LETTERS[l]), \"\")\n  reduced &lt;- TRUE\n  while (reduced) {\n    old &lt;- length(tmp)\n    for (x in 1:(old - 1)) {\n      if (tmp[x] != tmp[x + 1] & toupper(tmp[x]) == toupper(tmp[x + 1])) {\n        tmp[c(x, x + 1)] &lt;- \"\"\n        reduced &lt;- TRUE\n      }\n    }\n    tmp &lt;- tmp[tmp != \"\"]\n    if (old == length(tmp)) {\n      reduced &lt;- FALSE\n    }\n  }\n  length(tmp)\n}) |&gt;\n  min()\n\n[1] 5312"
   },
   {
-    "objectID": "2018/04/2018-04.html",
-    "href": "2018/04/2018-04.html",
-    "title": "Repose Record",
+    "objectID": "2021/11/2021-11.html",
+    "href": "2021/11/2021-11.html",
+    "title": "Dumbo Octopus",
     "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringi)\ndt &lt;- readLines(\"input.txt\")\npattern &lt;- \"\\\\[([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})\\\\] (.*)\"\ndt &lt;- data.table(do.call(rbind, stri_match_all_regex(dt, pattern)))\ncolnames(dt) &lt;- c(\"input\", \"time\", \"action\")\ndt$guard &lt;- as.numeric(do.call(rbind, stri_match_all_regex(dt$action, \"[0-9]{3,4}\")))\ndt$time &lt;- as.POSIXct(dt$time)\ndt$action &lt;- ifelse(dt$action == \"falls asleep\", \"asleep\", \"awake\")\ndt &lt;- dt[order(time)] |&gt; \n  fill(guard) |&gt;\n  select(-input) |&gt;\n  mutate(minute = minute(time), day = as.Date(time)) |&gt;\n  filter(hour(time) == 0)"
+    "text": "library(tidyverse)\nlibrary(data.table)\noctopusM &lt;- readLines(\"input.txt\")"
   },
   {
-    "objectID": "2018/04/2018-04.html#part-1",
-    "href": "2018/04/2018-04.html#part-1",
-    "title": "Repose Record",
+    "objectID": "2021/11/2021-11.html#part-1",
+    "href": "2021/11/2021-11.html#part-1",
+    "title": "Dumbo Octopus",
     "section": "Part 1",
-    "text": "Part 1\n\ndata.table(\"day\" =\n             rep(seq.Date(as.Date(min(dt$time)), \n                          as.Date(max(dt$time)), \n                          by = \"day\"), \n                 each = 60),\n           \"minute\" = 0:59) |&gt;\n  left_join(dt, by = c(\"day\", \"minute\")) |&gt;\n  select(-time) |&gt;\n  arrange(day, minute) |&gt;\n  fill(action, guard) |&gt;\n  filter(action == \"asleep\") |&gt;\n  dcast(guard ~ minute, value.var = \"action\", fun.aggregate = length) -&gt; saved\nsaved %&gt;%\n  mutate(total = rowSums(.) - guard) |&gt;\n  filter(total == max(total)) |&gt;\n  select(-total) |&gt;\n  as.vector() |&gt;\n  unlist() -&gt; vec\n\nunname(vec[\"guard\"] * as.numeric(names(which.max(vec[-1]))))\n\n[1] 146622"
+    "text": "Part 1\n\noctopus &lt;- octopusM |&gt;\n  strsplit(\"\") %&gt;%\n  do.call(rbind, .) |&gt;\n  as.matrix() |&gt;\n  apply(1, as.numeric) |&gt;\n  t()\n\noctopusCol &lt;- ncol(octopus)\noctopusRow &lt;- nrow(octopus)\n\nflash_counter &lt;- 0\n\nget_adjacent &lt;- function(xx, yy, ncol, nrow) {\n  x &lt;- xx; y &lt;- yy\n  x &lt;- (x-1):(x+1); y &lt;- (y-1):(y+1)\n  \n  x &lt;- x[sapply(x, \\(j) between(j, 1, ncol))]\n  y &lt;- y[sapply(y, \\(j) between(j, 1, nrow))]\n\n  expand.grid(\"col\" = x, \"row\" = y) |&gt;\n    filter(!(col == xx & row == yy)) |&gt;\n    as.matrix()\n}\n\nfor(i in 1:100) {\n  octopus &lt;- octopus + 1\n  \n  while(any(octopus &gt; 9)) {\n    flash &lt;- which(octopus &gt; 9, arr.ind = TRUE)\n    octopus[octopus &gt; 9] &lt;- 0\n    for(x in 1:nrow(flash)) {\n      adj &lt;- \n        get_adjacent(flash[x, \"col\"], flash[x, \"row\"], octopusCol, octopusRow)\n      \n      octopus[adj[,\"row\"], adj[,\"col\"]] &lt;- \n        apply(octopus[adj[,\"row\"], adj[,\"col\"]], c(1, 2), \n              \\(x) { ifelse(x == 0, 0, x + 1) })\n    }\n  }\n  flash_counter &lt;&lt;- flash_counter + length(octopus[octopus == 0])\n}\nflash_counter\n\n[1] 1603"
   },
   {
-    "objectID": "2018/04/2018-04.html#part-2",
-    "href": "2018/04/2018-04.html#part-2",
-    "title": "Repose Record",
+    "objectID": "2021/11/2021-11.html#part-2",
+    "href": "2021/11/2021-11.html#part-2",
+    "title": "Dumbo Octopus",
     "section": "Part 2",
-    "text": "Part 2\n\nsaved |&gt;\n  pivot_longer(cols = matches(\"[0-9]{1,2}\"), names_to = \"minute\", values_to = \"times\") |&gt;\n  filter(times == max(times)) |&gt;\n  mutate(value = guard * as.numeric(minute)) |&gt;\n  pull(value)\n\n[1] 31848"
-  },
-  {
-    "objectID": "2021/08/2021-08.html",
-    "href": "2021/08/2021-08.html",
-    "title": "Seven Segment Search",
-    "section": "",
-    "text": "library(stringr)\nlibrary(tidyverse)\nlibrary(data.table)\n\ndt &lt;- data.table::fread(\"input.txt\", header = FALSE)"
-  },
-  {
-    "objectID": "2021/08/2021-08.html#part-1",
-    "href": "2021/08/2021-08.html#part-1",
-    "title": "Seven Segment Search",
-    "section": "Part 1",
-    "text": "Part 1\n\ndt2 &lt;- data.table(\"output\" = dt$V2)\ndt2 &lt;- as.character(unlist(strsplit(dt2$output, \" \")))\nlength(dt2[nchar(dt2) %in% c(2, 3, 4, 7)])\n\n[1] 392\n\n\n\nThis is how I laid out my positions"
-  },
-  {
-    "objectID": "2021/08/2021-08.html#part-2",
-    "href": "2021/08/2021-08.html#part-2",
-    "title": "Seven Segment Search",
-    "section": "Part 2",
-    "text": "Part 2\n\ndf &lt;- data.table::fread(\"input.txt\", header = FALSE)\ndt1 &lt;- data.table(\"input\" = df$V1)\ndt1 &lt;- data.table(str_split(dt1$input, \" \", simplify = TRUE))\ndt2 &lt;- data.table(\"output\" = df$V2)\ndt2 &lt;- data.table(str_split(dt2$output, \" \", simplify = TRUE))\ndf &lt;- cbind(dt1, dt2)\n\nsortV &lt;- function(x) {\n  sapply(lapply(strsplit(x, NULL), sort), paste, collapse=\"\")\n}\n\ngetNumber &lt;- function(x1) {\n  display &lt;- c(\"p1\" = \"\",\n               \"p2\" = \"\",\n               \"p3\" = \"\",\n               \"p4\" = \"\",\n               \"p5\" = \"\",\n               \"p6\" = \"\",\n               \"p7\" = \"\")\n  x &lt;- as.character(x1[1:10])\n  one &lt;- \"\"\n  four &lt;- \"\"\n  seven &lt;- \"\"\n  eight &lt;- \"\"\n  \n  for (i in 1:10) {\n    if (nchar(x[i]) == 2) one &lt;- x[i]\n    if (nchar(x[i]) == 3) seven &lt;- x[i]\n    if (nchar(x[i]) == 4) four &lt;- x[i]\n    if (nchar(x[i]) == 7) eight &lt;- x[i]\n  }\n  \n  # determine p1\n  display[\"p1\"] &lt;- str_split(seven, \"\", simplify = TRUE)[\n    !(str_split(seven, \"\", simplify = TRUE) %in% \n        str_split(one, \"\", simplify = TRUE))]\n  \n  # determine p57\n  p57 &lt;- paste0(seven, four, collapse = \"\")\n  p57 &lt;- str_split(p57, \"\", simplify = TRUE)\n  p27 &lt;- as.character(unlist(str_split(x[nchar(x) == 5], \"\")))\n  p27 &lt;- p27[!(p27 %in% p57)]\n  display[\"p5\"] &lt;- names(sort(table(p27)))[1]\n  display[\"p7\"] &lt;- names(sort(table(p27)))[2]\n  \n  # determine p36\n  p24 &lt;- str_split(eight, \"\", simplify = TRUE)[\n    !(str_split(eight, \"\", simplify = TRUE) %in% \n        str_split(one, \"\", simplify = TRUE))]\n  p24 &lt;- p24[!(p24 %in% display)]\n  p &lt;- as.character(unlist(str_split(x[nchar(x) == 6], \"\")))\n  p &lt;- p[!(p %in% p24)]\n  p &lt;- sort(table(p))\n  p36 &lt;- p[(names(p) %in% str_split(one, \"\", simplify = TRUE))]\n  display[\"p3\"] &lt;- names(p36)[1]\n  display[\"p6\"] &lt;- names(p36)[2]\n  \n  # determine p24\n  p24 &lt;- unlist(str_split(x[nchar(x) == 5], \"\"))\n  p24 &lt;- sort(table(p24[!(p24 %in% display)]))\n  display[\"p2\"] &lt;- names(p24)[1]\n  display[\"p4\"] &lt;- names(p24)[2]\n  display\n  \n  zero &lt;- paste0(sort(display[c(1:3,5:7)]), collapse = \"\")\n  one &lt;- paste0(sort(display[c(3,6)]), collapse = \"\")\n  two &lt;- paste0(sort(display[c(1,3,4:5,7)]), collapse = \"\")\n  three &lt;- paste0(sort(display[c(1,3:4,6:7)]), collapse = \"\")\n  four &lt;- paste0(sort(display[c(2:4,6)]), collapse = \"\")\n  five &lt;- paste0(sort(display[c(1:2,4,6:7)]), collapse = \"\")\n  six &lt;- paste0(sort(display[c(1:2,4:7)]), collapse = \"\")\n  seven &lt;- paste0(sort(display[c(1,3,6)]), collapse = \"\")\n  eight &lt;- paste0(sort(display[c(1:7)]), collapse = \"\")\n  nine &lt;- paste0(sort(display[c(1:4,6:7)]), collapse = \"\")\n  \n  x &lt;- as.character(x1[11:14])\n  x &lt;- sapply(x, sortV)\n  \n  returnNumber &lt;- function(x) {\n    return(case_when(\n      x == zero ~ 0,\n      x == one ~ 1,\n      x == two ~ 2,\n      x == three ~ 3,\n      x == four ~ 4,\n      x == five ~ 5,\n      x == six ~ 6,\n      x == seven ~ 7,\n      x == eight ~ 8,\n      x == nine ~ 9\n    ))\n  }\n  \n  x &lt;- paste0(sapply(x, returnNumber), collapse = \"\")\n  return(as.numeric(x))\n}\n\nsum(apply(df, 1, getNumber))\n\n[1] 1004688"
-  },
-  {
-    "objectID": "2022/04/2022-04.html",
-    "href": "2022/04/2022-04.html",
-    "title": "Camp Cleanup",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\nThis looks bad at first, but it’s not."
-  },
-  {
-    "objectID": "2022/04/2022-04.html#part-1",
-    "href": "2022/04/2022-04.html#part-1",
-    "title": "Camp Cleanup",
-    "section": "Part 1",
-    "text": "Part 1\nIt took me a minute to figure out how I wanted to work with the data ranges. I started with mutate then lapply then quickly switched to mapply. From there it wrote itself. I then second-guessed my answer and divided by two because I thought I was double reporting the ranges. I cost myself a minute :(\n\nmapply(\\(x, y) {\n  x &lt;- as.numeric(unlist(strsplit(x, \"-\")))\n  y &lt;- as.numeric(unlist(strsplit(y, \"-\")))\n  \n  all(x[1]:x[2] %in% y[1]:y[2]) | all(y[1]:y[2] %in% x[1]:x[2])\n}, dt$V1, dt$V2) |&gt;\n  unlist() |&gt;\n  table() %&gt;%\n  .[\"TRUE\"]\n\nTRUE \n 532"
-  },
-  {
-    "objectID": "2022/04/2022-04.html#part-2",
-    "href": "2022/04/2022-04.html#part-2",
-    "title": "Camp Cleanup",
-    "section": "Part 2",
-    "text": "Part 2\n38 seconds for part 2! I just had to change all to any.\n\nmapply(\\(x, y) {\n  x &lt;- as.numeric(unlist(strsplit(x, \"-\")))\n  y &lt;- as.numeric(unlist(strsplit(y, \"-\")))\n  \n  any(x[1]:x[2] %in% y[1]:y[2]) | any(y[1]:y[2] %in% x[1]:x[2])\n}, dt$V1, dt$V2) |&gt;\n  unlist() |&gt;\n  table() %&gt;%\n  .[\"TRUE\"]\n\nTRUE \n 854"
-  },
-  {
-    "objectID": "2022/02/2022-02.html",
-    "href": "2022/02/2022-02.html",
-    "title": "Rock Paper Scissors",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\n# dt &lt;- readLines(\"input.txt\")\nThis isn’t so bad, just rock, paper, scissors."
-  },
-  {
-    "objectID": "2022/02/2022-02.html#part-1",
-    "href": "2022/02/2022-02.html#part-1",
-    "title": "Rock Paper Scissors",
-    "section": "Part 1",
-    "text": "Part 1\nI initially did V1 == V2 but that doesn’t work with ABC and XYZ, but a quick fix put me at 549 on the leaderboard so I’m really pleased.\n\ndt %&gt;%\n  mutate(\"my_score\" = case_when(\n    V2 == \"X\" ~ 1,\n    V2 == \"Y\" ~ 2,\n    V2 == \"Z\" ~ 3\n  )) %&gt;%\n  mutate(\"win_score\" = case_when(\n    (V1 == \"A\" & V2 == \"X\") | (V1 == \"B\" & V2 == \"Y\") | (V1 == \"C\" & V2 == \"Z\") ~ 3,\n    V1 == \"A\" & V2 == \"Y\" ~ 6,\n    V1 == \"A\" & V2 == \"Z\" ~ 0,\n    V1 == \"B\" & V2 == \"X\" ~ 0,\n    V1 == \"B\" & V2 == \"Z\" ~ 6,\n    V1 == \"C\" & V2 == \"X\" ~ 6,\n    V1 == \"C\" & V2 == \"Y\" ~ 0\n  )) %&gt;%\n  mutate(\"score\" = my_score + win_score) %&gt;%\n  pull(\"score\") %&gt;%\n  sum()\n\n[1] 14163"
-  },
-  {
-    "objectID": "2022/02/2022-02.html#part-2",
-    "href": "2022/02/2022-02.html#part-2",
-    "title": "Rock Paper Scissors",
-    "section": "Part 2",
-    "text": "Part 2\nI had this one pretty quick, just a bit of logic to get the play column right. Of course, I then had to remember to change all the right V2 references which took me a minute to figure out when I missed the second mutate.\n\ndt %&gt;%\n  mutate(\"play\" = case_when(\n    V2 == \"X\" & V1 == \"A\" ~ \"Z\",\n    V2 == \"X\" & V1 == \"B\" ~ \"X\",\n    V2 == \"X\" & V1 == \"C\" ~ \"Y\",\n    V2 == \"Y\" & V1 == \"A\" ~ \"X\",\n    V2 == \"Y\" & V1 == \"B\" ~ \"Y\",\n    V2 == \"Y\" & V1 == \"C\" ~ \"Z\",\n    V2 == \"Z\" & V1 == \"A\" ~ \"Y\",\n    V2 == \"Z\" & V1 == \"B\" ~ \"Z\",\n    V2 == \"Z\" & V1 == \"C\" ~ \"X\",\n  )) %&gt;%\n  mutate(\"my_score\" = case_when(\n    play == \"X\" ~ 1,\n    play == \"Y\" ~ 2,\n    play == \"Z\" ~ 3\n  )) %&gt;%\n  mutate(\"win_score\" = case_when(\n    (V1 == \"A\" & play == \"X\") | (V1 == \"B\" & play == \"Y\") | (V1 == \"C\" & play == \"Z\") ~ 3,\n    V1 == \"A\" & play == \"Y\" ~ 6,\n    V1 == \"A\" & play == \"Z\" ~ 0,\n    V1 == \"B\" & play == \"X\" ~ 0,\n    V1 == \"B\" & play == \"Z\" ~ 6,\n    V1 == \"C\" & play == \"X\" ~ 6,\n    V1 == \"C\" & play == \"Y\" ~ 0\n  )) %&gt;%\n  mutate(\"score\" = my_score + win_score) %&gt;%\n  pull(\"score\") %&gt;%\n  sum()\n\n[1] 12091"
-  },
-  {
-    "objectID": "2025/09/2025-09.html",
-    "href": "2025/09/2025-09.html",
-    "title": "Movie Theater",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/09/2025-09.html#part-1",
-    "href": "2025/09/2025-09.html#part-1",
-    "title": "Movie Theater",
-    "section": "Part 1",
-    "text": "Part 1\nOff by one errors and pesky zeroes.\n\npoints &lt;-\n  'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split(',') |&gt;\n  purrr::map(as.numeric)\n\npoints |&gt;\n  seq_along() |&gt;\n  utils::head(-1) |&gt;\n  purrr::map(\\(i) {\n    i:length(points) |&gt;\n      purrr::map_dbl(\\(j) {\n        if (i == j) return(0L)\n        width &lt;- abs(points[[i]][1] - points[[j]][1]) + 1\n        height &lt;- abs(points[[i]][2] - points[[j]][2]) + 1\n        if (width == 0) width &lt;- 1\n        if (height == 0) height &lt;- 1\n        (width * height)\n      })\n  }) |&gt;\n  unlist() |&gt;\n  max()\n\n[1] 4739623064"
-  },
-  {
-    "objectID": "2025/09/2025-09.html#part-2",
-    "href": "2025/09/2025-09.html#part-2",
-    "title": "Movie Theater",
-    "section": "Part 2",
-    "text": "Part 2\nVery pleased with this one. I had this whole convoluted solution actually plotting out the green tiles but then was like “how do I check if something is in a polygon?” and realized I do know how to do that. geos is great for stuff like this. It’s super fast and easy to work with unlike sf. Unfortunately geos::geos_area() didn’t work because these are points on a grid and not a lat/long. There’s probably a CRS I could’ve used but I didn’t.\n\npoints &lt;-\n  'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split(',') |&gt;\n  purrr::map(as.numeric)\n\npolygon_points &lt;-\n  points |&gt;\n  append(points[1]) |&gt;\n  do.call(rbind, args = _)\n\npolygon &lt;- \n  geos::geos_make_polygon(x = polygon_points[,1], y = polygon_points[,2])\n\nchosen_one &lt;-\n  expand.grid(\n    'i' = seq_along(points),\n    'j' = seq_along(points)\n  ) |&gt;\n  dplyr::filter(.data$j &gt; .data$i) |&gt;\n  dplyr::mutate(\n    'rectangle' = purrr::map2_vec(.data$i, .data$j, \\(i, j) {\n      geos::geos_create_rectangle(\n        points[[i]][1], points[[i]][2], \n        points[[j]][1], points[[j]][2]\n      )\n    }),\n    'covers' = geos::geos_contains(.env$polygon, .data$rectangle)\n  ) |&gt;\n  dplyr::filter(.data$covers) |&gt;\n  dplyr::mutate(\n    'area' = purrr::map2_dbl(.data$i, .data$j, \\(i, j) {\n      width &lt;- abs(points[[i]][1] - points[[j]][1]) + 1\n      height &lt;- abs(points[[i]][2] - points[[j]][2]) + 1\n      if (width == 0) width &lt;- 1\n      if (height == 0) height &lt;- 1\n      (width * height)\n    })\n  ) |&gt;\n  dplyr::filter(.data$area == max(.data$area))\nplot(c(polygon, chosen_one$rectangle))\n\n\n\n\n\n\nchosen_one$area\n\n[1] 1654141440"
-  },
-  {
-    "objectID": "2025/05/2025-05.html",
-    "href": "2025/05/2025-05.html",
-    "title": "Cafeteria",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/05/2025-05.html#part-1",
-    "href": "2025/05/2025-05.html#part-1",
-    "title": "Cafeteria",
-    "section": "Part 1",
-    "text": "Part 1\nError: cannot allocate vector of size 3238080.8 Gb yeah okay. Just doing %in% would’ve been too easy. But my actual solution isn’t that much more complicated either. I’m not sure I’ve ever actually used dplyr::join_by() before.\n\ninput &lt;- readLines('input.txt')\n\nranges &lt;-\n  input[1:(which(input == '')-1)] |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      stringr::str_split_1('-') |&gt;\n      as.numeric()\n  }) |&gt;\n  do.call(rbind, args = _) |&gt;\n  as.data.frame()\n\ninput[(which(input == '')+1):length(input)] |&gt;\n  as.numeric() |&gt;\n  tibble::tibble() |&gt;\n  setNames('values') |&gt;\n  dplyr::inner_join(\n    y = ranges,\n    by = dplyr::join_by(dplyr::between(x$values, y$V1, y$V2))\n  ) |&gt;\n  dplyr::pull(.data$values) |&gt;\n  unique() |&gt;\n  length()\n\n[1] 607"
-  },
-  {
-    "objectID": "2025/05/2025-05.html#part-2",
-    "href": "2025/05/2025-05.html#part-2",
-    "title": "Cafeteria",
-    "section": "Part 2",
-    "text": "Part 2\nI’m sure there’s a more efficient way. That said, initially I was starting back at row one every time a new range was found and that was taking forever. I realized I can just subtract one from my current index to account for the row I lost and there will always be something new until there isn’t.\n\ndownsize &lt;- function(ranges, i = 1) {\n  # browser()\n  if (i &gt; nrow(ranges)) return(ranges)\n  r &lt;- ranges[i,]\n  \n  new_ranges &lt;-\n    ranges[-i,] |&gt;\n    dplyr::filter(\n      (r$V1 &gt;= .data$V1 & r$V1 &lt;= .data$V2) | (r$V2 &gt;= .data$V1 & r$V1 &lt;= .data$V2)\n    ) |&gt;\n    purrr::pmap(\\(V1, V2) {\n      tibble::tibble(\n        'V1' = min(r$V1, V1),\n        'V2' = max(r$V2, V2)\n      )\n    }) |&gt;\n    purrr::list_rbind()\n  \n  if (nrow(new_ranges) == 0) {\n    downsize(ranges, i + 1) \n  } else {\n    ranges &lt;- ranges[-i,]\n    ranges |&gt;\n      dplyr::bind_rows(new_ranges) |&gt;\n      unique() |&gt;\n      downsize(i - 1)\n  }\n}\n\nranges |&gt;\n  downsize() |&gt;\n  dplyr::mutate(\n    'size' = .data$V2 - .data$V1 + 1\n  ) |&gt;\n  dplyr::pull(.data$size) |&gt;\n  sum()\n\n[1] 342433357244012"
-  },
-  {
-    "objectID": "2025/03/2025-03.html",
-    "href": "2025/03/2025-03.html",
-    "title": "Lobby",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/03/2025-03.html#part-1",
-    "href": "2025/03/2025-03.html#part-1",
-    "title": "Lobby",
-    "section": "Part 1",
-    "text": "Part 1\nProud of this one. Just find the biggest number that isn’t the last number, then find the biggest number after the biggest number.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('') |&gt;\n  purrr::map_int(\\(x) {\n    x &lt;- as.integer(x)\n    biggest &lt;- which.max(head(x, -1))\n    second_biggest &lt;- which.max(x[(biggest+1):length(x)]) + biggest\n    glue::glue('{x[biggest]}{x[second_biggest]}') |&gt;\n      as.integer()\n  }) |&gt;\n  sum()\n\n[1] 16812"
-  },
-  {
-    "objectID": "2025/03/2025-03.html#part-2",
-    "href": "2025/03/2025-03.html#part-2",
-    "title": "Lobby",
-    "section": "Part 2",
-    "text": "Part 2\nGetting the recursion right was a bit annoying. I had an off-by-one error in my which.max(). I do like these kinds of puzzles where the second part is doing the first part a more general way.\n\nfind_biggest &lt;- function(x, value = integer(), pos = 0) {\n  remaining &lt;- 12 - length(value)\n  if (remaining == 0) return(value)\n  biggest &lt;- which.max(x[(pos+1):(length(x)-remaining+1)]) + pos\n  value &lt;- c(value, x[biggest])\n  pos &lt;- biggest\n  find_biggest(x, value, pos)\n}\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('') |&gt;\n  purrr::map_dbl(\\(x) {\n    x |&gt;\n      as.integer() |&gt;\n      find_biggest() |&gt;\n      paste0(collapse = '') |&gt;\n      as.numeric()\n  }) |&gt;\n  sum()\n\n[1] 166345822896410"
-  },
-  {
-    "objectID": "2025/01/2025-01.html",
-    "href": "2025/01/2025-01.html",
-    "title": "Secret Entrance",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/01/2025-01.html#part-1",
-    "href": "2025/01/2025-01.html#part-1",
-    "title": "Secret Entrance",
-    "section": "Part 1",
-    "text": "Part 1\nI’m very proud of this one. I did it the fancy math way instead of trying to simulate an actual dial.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_replace_all('L', '-') |&gt;\n  stringr::str_replace_all('R', '') |&gt;\n  as.numeric() |&gt;\n  append(50, after = 0) |&gt;\n  cumsum() |&gt;\n  (\\(x) x %% 100)() |&gt;\n  table() |&gt;\n  _[['0']]\n\n[1] 1084"
-  },
-  {
-    "objectID": "2025/01/2025-01.html#part-2",
-    "href": "2025/01/2025-01.html#part-2",
-    "title": "Secret Entrance",
-    "section": "Part 2",
-    "text": "Part 2\nDisappointed in myself on this one. I tried a bunch of fancy stuff including simulating the dial by move, but the real easy solution was just to move the dial step by step and then apply the solution from above.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_replace_all('L', '-') |&gt;\n  stringr::str_replace_all('R', '') |&gt;\n  as.numeric() |&gt;\n  # append(50, after = 0) |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      sign() |&gt;\n      rep(abs(x))\n  }) |&gt;\n  unlist() |&gt;\n  append(50, after = 0) |&gt;\n  cumsum() |&gt;\n  (\\(x) x %% 100)() |&gt;\n  table() |&gt;\n  _[['0']]\n\n[1] 6475"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Welcome!",
-    "section": "",
-    "text": "Welcome to my Advent of Code blog book! All of my solutions are in R with varying degrees of complexity and documentation and written 100% by me, a regular human being (with only some artificial parts installed (in my mouth and shoulders))."
-  },
-  {
-    "objectID": "index.html#star-chart",
-    "href": "index.html#star-chart",
-    "title": "Welcome!",
-    "section": "Star Chart",
-    "text": "Star Chart"
-  },
-  {
-    "objectID": "index.html#my-favorite-solutions",
-    "href": "index.html#my-favorite-solutions",
-    "title": "Welcome!",
-    "section": "My Favorite Solutions",
-    "text": "My Favorite Solutions\n\n\n2016-12 and 2017-08: I created a small assembly style computer that solves the problems for me given a set of registers and instructions.\n\n2021-09: I used the dbscan clustering method to solve a path finding issue.\n\n2022-04: While not my fastest part 1, part 2 took me just 38 seconds!\n\n2022-11: I used S3 Classes and function factories for the first time, and got just a little bit better at recursion.\n\n2025-09: I used geos to make polygons and check for overlap rather than trying to figure it all out myself."
-  },
-  {
-    "objectID": "index.html#all-of-my-solutions",
-    "href": "index.html#all-of-my-solutions",
-    "title": "Welcome!",
-    "section": "All of My Solutions",
-    "text": "All of My Solutions\n\n\n   \n     \n     Order By\nDefault\n\n          Date - Oldest\n        \n\n          Date - Newest\n        \n\n    \n      \n      \n\n\n\n\n\nDate\n\n\nTitle\n\n\n\n\n\n2026-01\n\n\nDusty Shed\n\n\n\n\n2025-09\n\n\nMovie Theater\n\n\n\n\n2025-06\n\n\nTrash Compactor\n\n\n\n\n2025-05\n\n\nCafeteria\n\n\n\n\n2025-04\n\n\nPrinting Department\n\n\n\n\n2025-03\n\n\nLobby\n\n\n\n\n2025-02\n\n\nGift Shop\n\n\n\n\n2025-01\n\n\nSecret Entrance\n\n\n\n\n2024-14\n\n\nRestroom Redoubt\n\n\n\n\n2024-13\n\n\nClaw Contraption\n\n\n\n\n2024-07\n\n\nBridge Repair\n\n\n\n\n2024-06\n\n\nGuard Gallivant\n\n\n\n\n2024-05\n\n\nPrint Queue\n\n\n\n\n2024-04\n\n\nCeres Search\n\n\n\n\n2024-03\n\n\nMull It Over\n\n\n\n\n2024-02\n\n\nRed-Nosed Reports\n\n\n\n\n2024-01\n\n\nHistorian Hysteria\n\n\n\n\n2023-13\n\n\nPoint of Incidence\n\n\n\n\n2023-08\n\n\nHaunted Wasteland\n\n\n\n\n2023-07\n\n\nCamel Cards\n\n\n\n\n2023-04\n\n\nScratchcards\n\n\n\n\n2023-03\n\n\nGear Ratios\n\n\n\n\n2023-02\n\n\nCube Conundrum\n\n\n\n\n2023-01\n\n\nTrebuchet?!\n\n\n\n\n2022-21\n\n\nMonkey Math\n\n\n\n\n2022-20\n\n\nGrove Positioning System\n\n\n\n\n2022-14\n\n\nRegolith Reservoir\n\n\n\n\n2022-11\n\n\nMonkey in the Middle\n\n\n\n\n2022-10\n\n\nCathode-Ray Tube\n\n\n\n\n2022-08\n\n\nTreetop Tree House\n\n\n\n\n2022-07\n\n\nNo Space Left On Device\n\n\n\n\n2022-06\n\n\nTuning Trouble\n\n\n\n\n2022-05\n\n\nSupply Stacks\n\n\n\n\n2022-04\n\n\nCamp Cleanup\n\n\n\n\n2022-03\n\n\nRucksack Reorganization\n\n\n\n\n2022-02\n\n\nRock Paper Scissors\n\n\n\n\n2022-01\n\n\nCalorie Counting\n\n\n\n\n2021-14\n\n\nExtended Polymerization\n\n\n\n\n2021-13\n\n\nTransparent Origami\n\n\n\n\n2021-11\n\n\nDumbo Octopus\n\n\n\n\n2021-10\n\n\nSyntax Scoring\n\n\n\n\n2021-09\n\n\nSmoke Basin\n\n\n\n\n2021-08\n\n\nSeven Segment Search\n\n\n\n\n2021-07\n\n\nThe Treachery of Whales\n\n\n\n\n2021-06\n\n\nLanternfish\n\n\n\n\n2021-05\n\n\nHydrothermal Venture\n\n\n\n\n2021-04\n\n\nGiant Squid\n\n\n\n\n2021-03\n\n\nBinary Diagnostic\n\n\n\n\n2021-02\n\n\nDive!\n\n\n\n\n2021-01\n\n\nSonar Sweep\n\n\n\n\n2020-10\n\n\nAdapter Array\n\n\n\n\n2020-08\n\n\nHandheld Halting\n\n\n\n\n2020-07\n\n\nHandy Haversacks\n\n\n\n\n2020-06\n\n\nCustom Customs\n\n\n\n\n2020-05\n\n\nBinary Boarding\n\n\n\n\n2020-04\n\n\nPassport Processing\n\n\n\n\n2020-03\n\n\nToboggan Trajectory\n\n\n\n\n2020-02\n\n\nPassword Philosophy\n\n\n\n\n2020-01\n\n\nReport Repair\n\n\n\n\n2019-04\n\n\nSecure Container\n\n\n\n\n2019-03\n\n\nCrossed Wires\n\n\n\n\n2019-02\n\n\n1202 Program Alarm\n\n\n\n\n2019-01\n\n\nThe Tyranny of the Rocket Equation\n\n\n\n\n2018-06\n\n\nChronal Coordinates\n\n\n\n\n2018-05\n\n\nAlchemical Reduction\n\n\n\n\n2018-04\n\n\nRepose Record\n\n\n\n\n2018-03\n\n\nNo Matter How You Slice It\n\n\n\n\n2018-02\n\n\nInventory Management System\n\n\n\n\n2018-01\n\n\nChronal Calibration\n\n\n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "2018/02/2018-02.html",
-    "href": "2018/02/2018-02.html",
-    "title": "Inventory Management System",
-    "section": "",
-    "text": "library(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\nhead(dt)\n\n                           V1\n                       &lt;char&gt;\n1: jplenqtlagxhivmwmscfukzodp\n2: jbrehqtlagxhivmeyscfuvzodp\n3: jbreaqtlagxzivmwysofukzodp\n4: jxrgnqtlagxhivmwyscfukwodp\n5: jbrenqtwagjhivmwysxfukzodp\n6: jbrenqplagxhivmwyscfuazoip"
-  },
-  {
-    "objectID": "2018/02/2018-02.html#part-1",
-    "href": "2018/02/2018-02.html#part-1",
-    "title": "Inventory Management System",
-    "section": "Part 1",
-    "text": "Part 1\n\nsapply(strsplit(dt$V1, \"\"), function(x) {\n  x &lt;- table(x)\n  x &lt;- unique(x[x %in% 2:3])\n}) |&gt;\n  unlist() |&gt;\n  unname() |&gt;\n  table() |&gt;\n  prod()\n\n[1] 8118"
-  },
-  {
-    "objectID": "2018/02/2018-02.html#part-2",
-    "href": "2018/02/2018-02.html#part-2",
-    "title": "Inventory Management System",
-    "section": "Part 2",
-    "text": "Part 2\n\nmat &lt;- adist(dt$V1)\nmat &lt;- as.character(expand.grid(dt$V1, dt$V1)[which(mat == 1),][,1])\nmat &lt;- strsplit(mat, \"\")\npaste0(mat[[1]][mat[[1]] == mat[[2]]], collapse = \"\")\n\n[1] \"jbbenqtlaxhivmwyscjukztdp\""
-  },
-  {
-    "objectID": "2019/01/2019-01.html",
-    "href": "2019/01/2019-01.html",
-    "title": "The Tyranny of the Rocket Equation",
-    "section": "",
-    "text": "dt &lt;- as.numeric(readLines(\"input.txt\"))"
-  },
-  {
-    "objectID": "2019/01/2019-01.html#part-1",
-    "href": "2019/01/2019-01.html#part-1",
-    "title": "The Tyranny of the Rocket Equation",
-    "section": "Part 1",
-    "text": "Part 1\n\nsum(floor(dt / 3) - 2)\n\n[1] 3512133"
-  },
-  {
-    "objectID": "2019/01/2019-01.html#part-2",
-    "href": "2019/01/2019-01.html#part-2",
-    "title": "The Tyranny of the Rocket Equation",
-    "section": "Part 2",
-    "text": "Part 2\n\nx &lt;- 1\ntotal &lt;- 0\nsapply(dt, function(x) {\n  total &lt;- 0\n  val &lt;- x\n  while (floor(val / 3) - 2 &gt;= 0) {\n    val &lt;- floor(val / 3) - 2\n    total &lt;- total + val\n  }\n  return(total)\n}) |&gt;\n  sum()\n\n[1] 5265294"
-  },
-  {
-    "objectID": "2020/08/2020-08.html",
-    "href": "2020/08/2020-08.html",
-    "title": "Handheld Halting",
-    "section": "",
-    "text": "masterDF &lt;- read.csv(\"input.csv\")"
-  },
-  {
-    "objectID": "2020/08/2020-08.html#part-1",
-    "href": "2020/08/2020-08.html#part-1",
-    "title": "Handheld Halting",
-    "section": "Part 1",
-    "text": "Part 1\n\ndf &lt;- masterDF\ndf$ipa &lt;- NA\ndf$ipa[1] &lt;- 0\nacc &lt;- 0\nr &lt;- 1\nflag &lt;- TRUE\n\nwhile(flag == TRUE) {\n  if(as.character(df$ope[r]) == \"acc\" & r &lt;= 626 & r &gt;= 1) {\n    acc &lt;- acc + df$arg[r]\n    flag &lt;- is.na(df$ipa[r + 1])\n    df$ipa[r + 1] &lt;- r\n    r &lt;- r + 1\n    }\n  else if(as.character(df$ope[r]) == \"jmp\" & r + df$arg[r] &lt;= 626 & r + df$arg[r] &gt;= 1) {\n    flag &lt;- is.na(df$ipa[r + df$arg[r]])\n    df$ipa[r + df$arg[r]] &lt;- r\n    r &lt;- r + df$arg[r]\n    }\n  else if(as.character(df$ope[r]) == \"nop\" & r &lt;= 626 & r &gt;= 1) {\n    flag &lt;- is.na(df$ipa[r + 1])\n    df$ipa[r + 1] &lt;- r\n    r &lt;- r + 1\n    }\n}\n\nacc\n\n[1] 1317"
-  },
-  {
-    "objectID": "2020/08/2020-08.html#part-2",
-    "href": "2020/08/2020-08.html#part-2",
-    "title": "Handheld Halting",
-    "section": "Part 2",
-    "text": "Part 2\n\nfor(i in 1:626) {\n  df &lt;- masterDF\n  \n  df$ipa &lt;- NA\n  df$ipa[1] &lt;- 0\n  \n  acc &lt;- 0\n  r &lt;- 1\n  \n  flag &lt;- TRUE\n  breakFlag &lt;- FALSE\n  \n  if(as.character(df$ope[i]) == \"nop\")\n    df$ope[i] &lt;- \"jmp\"\n  else if(as.character(df$ope[i]) == \"jmp\")\n    df$ope[i] &lt;- \"nop\"\n  \n  if(as.character(df$ope[i]) != \"acc\") {\n    while(flag) {\n      if(as.character(df$ope[r]) == \"acc\" & r &lt;= 626 & r &gt;= 1) {\n        acc &lt;- acc + df$arg[r]\n        flag &lt;- is.na(df$ipa[r + 1])\n        df$ipa[r + 1] &lt;- r\n        r &lt;- r + 1\n        }\n      else if(as.character(df$ope[r]) == \"jmp\" & r + df$arg[r] &lt;= 626 & r + df$arg[r] &gt;= 1) {\n        flag &lt;- is.na(df$ipa[r + df$arg[r]])\n        df$ipa[r + df$arg[r]] &lt;- r\n        r &lt;- r + df$arg[r]\n        }\n      else if(as.character(df$ope[r]) == \"nop\" & r &lt;= 626 & r &gt;= 1) {\n        flag &lt;- is.na(df$ipa[r + 1])\n        df$ipa[r + 1] &lt;- r\n        r &lt;- r + 1\n      }\n    \n      if(r == 626) {\n        breakFlag &lt;- TRUE\n        break\n        }\n    }\n  }\n  if(breakFlag)\n    break\n}\n\nacc\n\n[1] 1033"
-  },
-  {
-    "objectID": "2020/02/2020-02.html",
-    "href": "2020/02/2020-02.html",
-    "title": "Password Philosophy",
-    "section": "",
-    "text": "library(tidyverse)\n\ndf &lt;- read.csv(\"input.csv\")\nhead(df)\n\n  min max letter             password\n1   1  14      b  bbbbbbbbbbbbbbbbbbb\n2   3  14      v      vvpvvvmvvvvvvvv\n3   2   5      m              mfvxmmm\n4  15  20      z zdzzzrjzzzdpzzdzzzzz\n5   6   8      g           tggjggggrg\n6   2   3      l                nlllw"
-  },
-  {
-    "objectID": "2020/02/2020-02.html#part-1",
-    "href": "2020/02/2020-02.html#part-1",
-    "title": "Password Philosophy",
-    "section": "Part 1",
-    "text": "Part 1\n\ncount &lt;- 0\n\nfor(i in 1:nrow(df)) {\n  if(str_count(df$password[i], as.character(df$letter[i])) &gt;= df$min[i] & \n     str_count(df$password[i], as.character(df$letter[i])) &lt;= df$max[i])\n    count &lt;- count + 1\n}\n\ncount\n\n[1] 548"
-  },
-  {
-    "objectID": "2020/02/2020-02.html#part-2",
-    "href": "2020/02/2020-02.html#part-2",
-    "title": "Password Philosophy",
-    "section": "Part 2",
-    "text": "Part 2\n\ncount &lt;- 0\n\nfor(i in 1:nrow(df)) {\n  sub &lt;- paste(substr(df$password[i], df$min[i], df$min[i]), \n               substr(df$password[i], df$max[i], df$max[i]))\n  if(str_count(sub, as.character(df$letter[i])) == 1)\n    count &lt;- count + 1\n}\n\ncount\n\n[1] 502"
-  },
-  {
-    "objectID": "2021/14/2021-14.html",
-    "href": "2021/14/2021-14.html",
-    "title": "Extended Polymerization",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(stringr)\nlibrary(data.table)\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- \n  data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))"
-  },
-  {
-    "objectID": "2021/14/2021-14.html#part-1",
-    "href": "2021/14/2021-14.html#part-1",
-    "title": "Extended Polymerization",
-    "section": "Part 1",
-    "text": "Part 1\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))\n\nfor(d in 1:10) {\n  pos &lt;- data.frame(\"let\" = NA, \"pos\" = NA)\n  for (i in 1:(length(polymer) - 1)) {\n    pos &lt;- rbind(pos, data.frame(\"let\" =\n                                   pairs$X2[pairs$X1 == paste0(polymer[i:(i + 1)],\n                                                               collapse = \"\")],\n                                 \"pos\" = i))\n  }\n  pos &lt;- pos[-1, ]\n  \n  for (r in 1:nrow(pos)) {\n    polymer &lt;-\n      R.utils::insert(x = polymer,\n                      values = pos$let[r],\n                      ats = r + pos$pos[r])\n  }\n  # print((table(polymer)))\n}\nt &lt;- sort(table(polymer), decreasing = TRUE)\nt[1] - rev(t)[1]\n\n   S \n3230"
-  },
-  {
-    "objectID": "2021/14/2021-14.html#part-2",
-    "href": "2021/14/2021-14.html#part-2",
-    "title": "Extended Polymerization",
-    "section": "Part 2",
-    "text": "Part 2\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- \n  data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))\n\ndt &lt;-\n  data.frame(\"x\" = polymer[-length(polymer)], \"y\" = polymer[-1]) %&gt;%\n  mutate(\"z\" = paste0(x, y, sep = \"\")) %&gt;%\n  select(\"z\") %&gt;%\n  group_by(z) %&gt;%\n  count()\n  \ncounts &lt;- unique(unlist(strsplit(pairs$X1, \"\")))\ncounts &lt;- \n  rep(0, length(counts)) %&gt;%\n  `names&lt;-`(sort(unique(counts))) %&gt;%\n  data.frame() %&gt;%\n  rownames_to_column(var = \"value\") %&gt;%\n  `colnames&lt;-`(c(\"value\", \"n\")) %&gt;%\n  rbind(table(polymer) |&gt; data.frame() |&gt; `colnames&lt;-`(c(\"value\", \"n\"))) %&gt;%\n  group_by(value) |&gt;\n    summarise(n = sum(n)) |&gt;\n    ungroup()\n\nbuild_poly &lt;- function(dt, counts, i = 1) {\n  if (i == 40 + 1) { return(counts) }\n  dt &lt;- dt %&gt;%\n    right_join(pairs, by = c(\"z\" = \"X1\")) %&gt;%\n    filter(!is.na(n))\n  \n  counts &lt;-\n    dt %&gt;%\n    group_by(X2) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    `colnames&lt;-`(c(\"value\", \"n\")) %&gt;%\n    rbind(counts) %&gt;%\n    group_by(value) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    filter(!is.na(n))\n  \n  dt &lt;- dt %&gt;%\n    separate(\"z\", into = c(\"x\", \"y\"), sep = 1) %&gt;%\n    mutate(x = paste(x, X2, sep = \"\"),\n           y = paste(X2, y, sep = \"\")) %&gt;%\n    select(-X2) %&gt;%\n    pivot_longer(cols = c(x, y)) %&gt;%\n    select(-name) %&gt;%\n    group_by(value) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    rename(\"z\" = value)\n  \n  build_poly(dt, counts, i + 1)\n}\n\noptions(digits = 20)\n\ntab &lt;- \n  build_poly(dt, counts) |&gt;\n  deframe() |&gt;\n  sort()\n\ntab[length(tab)] - tab[1]\n\n            S \n3542388214529"
-  },
-  {
-    "objectID": "2021/10/2021-10.html",
-    "href": "2021/10/2021-10.html",
-    "title": "Syntax Scoring",
-    "section": "",
-    "text": "library(tidyverse)\n\ndt &lt;- data.table::fread(\"input.txt\", header = FALSE, colClasses = \"character\")"
-  },
-  {
-    "objectID": "2021/10/2021-10.html#part-1",
-    "href": "2021/10/2021-10.html#part-1",
-    "title": "Syntax Scoring",
-    "section": "Part 1",
-    "text": "Part 1\n\ndt2 &lt;- dt\n\nmonkeyBall &lt;- function(x, n) {\n  x &lt;- str_replace_all(x, \"\\\\(\\\\)|\\\\[\\\\]|\\\\{\\\\}|\\\\&lt;\\\\&gt;\", \"\")\n  if(nchar(x) == n) {\n    t &lt;- as.character(str_split(str_replace_all(x, \"[\\\\(\\\\[\\\\{\\\\&lt;]\", \"\"),\n                   \"\",\n                   simplify = TRUE)[1,])\n    t &lt;- t[1]\n    return(t)\n  }\n  return(monkeyBall(x, nchar(x)))\n}\n\nt &lt;- c()\nfor(r in 1:nrow(dt2)) {\n  x &lt;- dt2[r,1]\n  n &lt;- nchar(x)\n  t &lt;- append(t, monkeyBall(x, n))\n}\nt &lt;- table(t)\nif (is.na(t[\")\"]))\n  t[\")\"] &lt;- 0\nif (is.na(t[\"]\"]))\n  t[\"]\"] &lt;- 0\nif (is.na(t[\"}\"]))\n  t[\"}\"] &lt;- 0\nif (is.na(t[\"&gt;\"]))\n  t[\"&gt;\"] &lt;- 0\n(3 * t[\")\"]) + (57 * t[\"]\"]) + (1197 * t[\"}\"]) + (25137 * t[\"&gt;\"])\n\n     ) \n311949"
-  },
-  {
-    "objectID": "2021/10/2021-10.html#part-2",
-    "href": "2021/10/2021-10.html#part-2",
-    "title": "Syntax Scoring",
-    "section": "Part 2",
-    "text": "Part 2\n\ndt2 &lt;- dt\n\nmonkeyBall &lt;- function(x, n) {\n  x &lt;- str_replace_all(x, \"\\\\(\\\\)|\\\\[\\\\]|\\\\{\\\\}|\\\\&lt;\\\\&gt;\", \"\")\n  if(nchar(x) == n) {\n    if(!grepl(\"\\\\)|\\\\]|\\\\}|\\\\&gt;\", x, perl = TRUE))\n      return(x)\n    return(\"\")\n  }\n  return(monkeyBall(x, nchar(x)))\n}\n\nt &lt;- c()\nfor(r in 1:nrow(dt2)) {\n  x &lt;- dt2[r,1]\n  n &lt;- nchar(x)\n  t &lt;- append(t, monkeyBall(x, n))\n}\nt &lt;- t[nchar(t) &gt; 0]\ns &lt;- c()\nfor(i in t) {\n  miniS &lt;- 0\n  miniT &lt;- rev(str_split(i, \"\", simplify = TRUE)[1,])\n  for(l in miniT) {\n    miniS &lt;- (5 * miniS) + case_when(l == \"(\" ~ 1,\n                                     l == \"[\" ~ 2,\n                                     l == \"{\" ~ 3,\n                                     l == \"&lt;\" ~ 4)\n  }\n  s &lt;- append(s, miniS)\n}\ns &lt;- s[!is.na(s)]\nmedian(s)\n\n[1] 3042730309"
-  },
-  {
-    "objectID": "2021/05/2021-05.html",
-    "href": "2021/05/2021-05.html",
-    "title": "Hydrothermal Venture",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringr)"
-  },
-  {
-    "objectID": "2021/05/2021-05.html#part-1",
-    "href": "2021/05/2021-05.html#part-1",
-    "title": "Hydrothermal Venture",
-    "section": "Part 1",
-    "text": "Part 1\n\n# part 1\ndt &lt;- data.frame(fread(\"input.txt\"))\ndt &lt;- data.table(\"x1\" = dt[, \"V1\"] + 1,\n                 \"y1\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,1]) + 1,\n                 \"x2\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,2]) + 1,\n                 \"y2\" = dt[, \"V3\"] + 1)[x1 == x2 | y1 == y2,]\nmx &lt;- data.frame(matrix(data = 0, nrow = max(dt), ncol = max(dt)))\n\nfor(r in 1:nrow(dt)) {\n  mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] &lt;- \n    mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] + 1\n}\n\nlength(mx[mx &gt; 1])\n\n[1] 4728"
-  },
-  {
-    "objectID": "2021/05/2021-05.html#part-2",
-    "href": "2021/05/2021-05.html#part-2",
-    "title": "Hydrothermal Venture",
-    "section": "Part 2",
-    "text": "Part 2\n\n# part 2\ndt &lt;- data.frame(fread(\"input.txt\"))\ndt &lt;- data.table(\"x1\" = dt[, \"V1\"] + 1,\n                 \"y1\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,1]) + 1,\n                 \"x2\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,2]) + 1,\n                 \"y2\" = dt[, \"V3\"] + 1) %&gt;%\n  .[, at :=  (x1 == y2 & x2 == y1) |\n             (x1 == y1 & x2 == y2) | \n             (abs(x2 - x1) == abs(y2 - y1))] \nmx &lt;- matrix(data = 0, nrow = max(dt), ncol = max(dt))\n\nfor(r in 1:nrow(dt)) {\n  ifelse(dt$at[r],\n    diag(mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]]) &lt;- \n      diag(mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]]) + 1,\n    mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] &lt;- \n      mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] + 1)\n}\n\nlength(mx[mx &gt; 1])\n\n[1] 17717"
-  },
-  {
-    "objectID": "2021/04/2021-04.html",
-    "href": "2021/04/2021-04.html",
-    "title": "Giant Squid",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringr)"
-  },
-  {
-    "objectID": "2021/04/2021-04.html#part-1",
-    "href": "2021/04/2021-04.html#part-1",
-    "title": "Giant Squid",
-    "section": "Part 1",
-    "text": "Part 1\n\n# part 1\ndt &lt;- data.frame(fread(\"input2.txt\"))\ncall &lt;- c(84,28,29,75,58,71,26,6,73,74,41,39,87,37,16,79,55,60,62,80,64,95,46,15,5,47,2,35,32,78,89,90,96,33,4,69,42,30,54,85,65,83,44,63,20,17,66,81,67,77,36,68,82,93,10,25,9,34,24,72,91,88,11,38,3,45,14,56,22,61,97,27,12,48,18,1,31,98,86,19,99,92,8,43,52,23,21,0,7,50,57,70,49,13,51,40,76,94,53,59)\nbingo &lt;- FALSE\n\nfor(i in 1:length(call)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for(R in seq(1, nrow(dt), 5)) {\n    for(r in R:(R+4)) {\n      if(sum(is.na(dt[r,])) == 5) {\n        bingo &lt;- TRUE\n        break\n      }\n    }\n    for(c in 1:5) {\n      if(sum(is.na(dt[R:(R+4),c])) == 5) {\n        bingo &lt;- TRUE\n        break\n      }\n    }\n    if(bingo)\n      break\n  }\n  if(bingo)\n    break\n}\nsum(dt[R:(R+4),], na.rm = TRUE) * call[i]\n\n[1] 29440"
-  },
-  {
-    "objectID": "2021/04/2021-04.html#part-2",
-    "href": "2021/04/2021-04.html#part-2",
-    "title": "Giant Squid",
-    "section": "Part 2",
-    "text": "Part 2\n\n# part 2\ndt &lt;- data.frame(fread(\"input2.txt\"))\ncall &lt;- c(84,28,29,75,58,71,26,6,73,74,41,39,87,37,16,79,55,60,62,80,64,95,46,15,5,47,2,35,32,78,89,90,96,33,4,69,42,30,54,85,65,83,44,63,20,17,66,81,67,77,36,68,82,93,10,25,9,34,24,72,91,88,11,38,3,45,14,56,22,61,97,27,12,48,18,1,31,98,86,19,99,92,8,43,52,23,21,0,7,50,57,70,49,13,51,40,76,94,53,59)\nbingo &lt;- 0\nbingoTF &lt;- FALSE\nboards &lt;- nrow(dt) / 5\n\nfor(i in 1:length(call)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for (R in seq(1, nrow(dt), 5)) {\n    if (sum(is.na(dt[R:(R + 4), 1:5])) != 25) {\n      for (r in R:(R + 4)) {\n        if (sum(is.na(dt[r, ])) == 5) {\n          dt[r, ] &lt;- NA\n          bingo &lt;- append(bingo, i)\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      for (c in 1:5) {\n        if (sum(is.na(dt[R:(R + 4), c])) == 5) {\n          dt[R:(R + 4), c] &lt;- NA\n          bingo &lt;- append(bingo, i)\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      \n      if (bingoTF) {\n        dt[R:(R + 4),] &lt;- NA\n        bingo &lt;- append(bingo, i)\n        bingoTF &lt;- FALSE\n      }\n    }\n  }\n}\n\ndt &lt;- data.frame(fread(\"input2.txt\"))\nbingoTF &lt;- FALSE\n\nfor(i in 1:(bingo[length(bingo)]-1)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for (R in seq(1, nrow(dt), 5)) {\n    if (sum(is.na(dt[R:(R + 4), 1:5])) != 25) {\n      for (r in R:(R + 4)) {\n        if (sum(is.na(dt[r, ])) == 5) {\n          dt[r, ] &lt;- NA\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      for (c in 1:5) {\n        if (sum(is.na(dt[R:(R + 4), c])) == 5) {\n          dt[R:(R + 4), c] &lt;- NA\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      \n      if (bingoTF) {\n        dt[R:(R + 4),] &lt;- NA\n        bingoTF &lt;- FALSE\n      }\n    }\n  }\n}\n\ndt &lt;- tail(dt[rowSums(dt, na.rm = TRUE) != 0,], 5)\ni &lt;- i + 1\ndt$V1[dt$V1 == call[i]] &lt;- NA\ndt$V2[dt$V2 == call[i]] &lt;- NA\ndt$V3[dt$V3 == call[i]] &lt;- NA\ndt$V4[dt$V4 == call[i]] &lt;- NA\ndt$V5[dt$V5 == call[i]] &lt;- NA\nsum(dt, na.rm = TRUE) * call[i]\n\n[1] 13884"
-  },
-  {
-    "objectID": "2021/09/2021-09.html",
-    "href": "2021/09/2021-09.html",
-    "title": "Smoke Basin",
-    "section": "",
-    "text": "library(stringr)\nlibrary(tidyverse)\nlibrary(data.table)\nlibrary(dbscan)\nlibrary(factoextra)\n\ndt &lt;- fread(\"input.txt\", header = FALSE, colClasses = \"character\")\ndt &lt;- data.frame(str_split(dt$V1, \"\", simplify = TRUE))\ndtPadTop &lt;- dt[1,]\ndtPadTop[!is.na(dtPadTop)] &lt;- 10\ndt &lt;- rbind(rbind(dtPadTop, dt), dtPadTop)\ndtPadSides &lt;- dt[,1]\ndtPadSides[!is.na(dtPadSides)] &lt;- 10\ndt &lt;- cbind(cbind(dtPadSides, dt), dtPadSides)\ndt &lt;- data.frame(apply(dt, 2, as.numeric))"
-  },
-  {
-    "objectID": "2021/09/2021-09.html#part-1",
-    "href": "2021/09/2021-09.html#part-1",
-    "title": "Smoke Basin",
-    "section": "Part 1",
-    "text": "Part 1\n\ndt2 &lt;- dt\n\ncoordX &lt;- c()\ncoordY &lt;- c()\nrLow &lt;- c()\nfor(r in 2:(nrow(dt2) - 1)) {\n  for(c in 2:(ncol(dt2) - 1)) {\n    if(dt2[r,c] == min(dt[(r-1):(r+1),(c-1):(c+1)])) {\n      rLow &lt;- append(rLow, dt2[r,c])\n      coordX &lt;- append(coordX, c)\n      coordY &lt;- append(coordY, r)\n    }\n  }\n}\n\ns &lt;- 0\nfor(n in 1:length(rLow)) {\n  s &lt;- s + (rLow[n] + 1)\n}\ns\n\n[1] 575"
-  },
-  {
-    "objectID": "2021/09/2021-09.html#part-2",
-    "href": "2021/09/2021-09.html#part-2",
-    "title": "Smoke Basin",
-    "section": "Part 2",
-    "text": "Part 2\n\ndt2 &lt;- dt\ndt2[dt2 == 9 | dt2 == 10] &lt;- NA\n\ncoordX &lt;- c()\ncoordY &lt;- c()\nrLow &lt;- c()\nfor(r in 2:(nrow(dt2) - 1)) {\n  for(c in 2:(ncol(dt2) - 1)) {\n    if(!is.na(dt2[r,c])) {\n      rLow &lt;- append(rLow, dt2[r,c])\n      coordX &lt;- append(coordX, c)\n      coordY &lt;- append(coordY, r)\n    }\n  }\n}\n\ndt3 &lt;- data.frame(\"x\" = coordX, \"y\" = coordY, \"d\" = rLow)\ndt3 &lt;- dt3[dt3$d &lt;= 8,]\ndb &lt;- dbscan(dt3[,1:2], eps = 1, minPts = 0)\ndt3$cluster &lt;- db$cluster\ndt &lt;- dt3 %&gt;%\n  group_by(cluster) %&gt;%\n  count() %&gt;%\n  filter(cluster != 0) %&gt;%\n  arrange(desc(n)) %&gt;%\n  head(3)\nprod(dt$n)\n\n[1] 1019700\n\ndt3$cluster &lt;- ifelse(dt3$cluster %in% dt$cluster, dt3$cluster, 0)\ndt3 %&gt;%\n  mutate(cluster = as.factor(cluster)) %&gt;%\n  ggplot() +\n  geom_point(aes(x = x, y = y, color = cluster))\n\n\n\n\n\n\nggsave(\"cluster.png\")\n\nSaving 7 x 5 in image"
-  },
-  {
-    "objectID": "2021/13/2021-13.html",
-    "href": "2021/13/2021-13.html",
-    "title": "Transparent Origami",
-    "section": "",
-    "text": "library(stringr)\nlibrary(data.table)\nlibrary(tidyverse)\n\ndt &lt;- readLines(\"input.txt\")\n\ncoords &lt;- dt[grepl(\"[0-9]{1,4},[0-9]{1,4}\", dt)]\ncoords &lt;- data.frame(str_split(coords, \",\", simplify = TRUE))\ncoords &lt;- data.frame(sapply(coords, as.numeric))\ncoords &lt;- coords + 1\n\nfolds &lt;- str_remove_all(dt[grepl(\"fold along\", dt)], \"fold along \")\nfolds &lt;- data.frame(str_split(folds, \"=\", simplify = TRUE))\nfolds$X2 &lt;- as.numeric(folds$X2)\n\npaper &lt;- matrix(data = FALSE,\n                nrow = (max(folds$X2[folds$X1 == \"y\"]) * 2) + 1,\n                ncol = (max(folds$X2[folds$X1 == \"x\"]) * 2) + 1)\nfor(r in 1:nrow(coords)) { paper[coords$X2[r], coords$X1[r]] &lt;- TRUE }"
-  },
-  {
-    "objectID": "2021/13/2021-13.html#part-1",
-    "href": "2021/13/2021-13.html#part-1",
-    "title": "Transparent Origami",
-    "section": "Part 1",
-    "text": "Part 1\n\nfold &lt;- function(dir, n, paper) {\n  if (dir == \"x\") {\n    paper1 &lt;- paper[,1:(n)]\n    paper2 &lt;- paper[,(n+2):ncol(paper)]\n    paper2 &lt;- t(apply(paper2, 1, rev))\n  } else if (dir == \"y\") {\n    paper1 &lt;- paper[1:(n),]\n    paper2 &lt;- paper[(n+2):nrow(paper), ]\n    paper2 &lt;- apply(paper2, 2, rev)\n  }\n\n  return(ifelse(paper1 | paper2, TRUE, FALSE))\n}\n\nfolded &lt;- fold(folds$X1[1], folds$X2[1], paper)\nlength(which(folded))\n\n[1] 684"
-  },
-  {
-    "objectID": "2021/13/2021-13.html#part-2",
-    "href": "2021/13/2021-13.html#part-2",
-    "title": "Transparent Origami",
-    "section": "Part 2",
-    "text": "Part 2\n\nfold &lt;- function(dir, n, paper) {\n  if (dir == \"x\") {\n    paper1 &lt;- paper[,1:(n)]\n    paper2 &lt;- paper[,(n+2):ncol(paper)]\n    paper2 &lt;- t(apply(paper2, 1, rev))\n  } else if (dir == \"y\") {\n    paper1 &lt;- paper[1:(n),]\n    paper2 &lt;- paper[(n+2):nrow(paper), ]\n    paper2 &lt;- apply(paper2, 2, rev)\n  }\n  \n  return(ifelse(paper1 | paper2, TRUE, FALSE))\n}\n\nfor(i in 1:nrow(folds)) {\n  paper &lt;- fold(folds$X1[i], folds$X2[i], paper)\n  \n  coordX &lt;- c()\n  coordY &lt;- c()\n  for(r in 1:nrow(paper)) {\n    for(c in 1:ncol(paper)) {\n      if(paper[r,c]) {\n        coordX &lt;- append(coordX, r)\n        coordY &lt;- append(coordY, c)\n      }\n    }\n  }\n  \n  points &lt;- data.frame(cbind(coordX, coordY)) %&gt;%\n    ggplot() +\n    geom_point(aes(x = coordY, y = -coordX)) +\n    xlim(0, max(c(coordX, coordY))) +\n    ylim(-max(c(coordX, coordY)), 0)\n  if(i == nrow(folds))\n    print(points)\n}"
-  },
-  {
-    "objectID": "2020/01/2020-01.html",
-    "href": "2020/01/2020-01.html",
-    "title": "Report Repair",
-    "section": "",
-    "text": "library(tidyverse)\n\ndf &lt;- read.csv(\"Input.csv\")\nhead(df)\n\n  values\n1   1768\n2   1847\n3   1905\n4   1713\n5   1826\n6   1846"
-  },
-  {
-    "objectID": "2020/01/2020-01.html#part-1",
-    "href": "2020/01/2020-01.html#part-1",
-    "title": "Report Repair",
-    "section": "Part 1",
-    "text": "Part 1\n\nkey &lt;- NA\n\nfor(x in 1:200) {\n  for(y in 1:200) {\n    if((df$values[x] + df$values[y]) == 2020) {\n      print(paste(df$values[x], df$values[y]))\n      key &lt;- df$values[x] * df$values[y]\n      print(key)\n    }\n    if(!is.na(key))\n      break\n  }\n}\n\n[1] \"1825 195\"\n[1] 355875"
-  },
-  {
-    "objectID": "2020/01/2020-01.html#part-2",
-    "href": "2020/01/2020-01.html#part-2",
-    "title": "Report Repair",
-    "section": "Part 2",
-    "text": "Part 2\n\nkey &lt;- NA\n\nfor(x in 1:200) {\n  for(y in 1:200) {\n    for(z in 1:200) {\n      if((df$values[x] + df$values[y]) + df$values[z] == 2020) {\n        print(paste(df$values[x], df$values[y], df$values[z]))\n        key &lt;- df$values[x] * df$values[y] * df$values[z]\n        print(key)\n      }\n      if(!is.na(key))\n        break\n    }\n  }\n}\n\n[1] \"346 1380 294\"\n[1] 140379120"
-  },
-  {
-    "objectID": "2020/03/2020-03.html",
-    "href": "2020/03/2020-03.html",
-    "title": "Toboggan Trajectory",
-    "section": "",
-    "text": "library(stringr)\ndf &lt;- read.csv(\"input2.csv\")"
-  },
-  {
-    "objectID": "2020/03/2020-03.html#part-1",
-    "href": "2020/03/2020-03.html#part-1",
-    "title": "Toboggan Trajectory",
-    "section": "Part 1",
-    "text": "Part 1\n\nx &lt;- 1\npounds &lt;- \"\"\nxVals &lt;- c()\n\nfor(y in 1:323) {\n  pounds &lt;- paste(pounds, as.character(df[y, x]), sep = \"\")\n  if(x + 3 &gt; 31)\n    x &lt;- x + 3 - 31\n  else\n    x &lt;- x + 3\n  xVals &lt;- append(xVals, as.character(x))\n}\n\nstr_count(pounds, \"#\")\n\n[1] 228"
-  },
-  {
-    "objectID": "2020/03/2020-03.html#part-2",
-    "href": "2020/03/2020-03.html#part-2",
-    "title": "Toboggan Trajectory",
-    "section": "Part 2",
-    "text": "Part 2\n\nover &lt;- c(1, 3, 5, 7, 1)\ndown &lt;- c(1, 1, 1, 1, 2)\nrunning_total &lt;- 1\n\nfor(z in 1:5) {\n  x &lt;- 1\n  pounds &lt;- \"\"\n\n  for(y in seq(1, 323, by = down[z])) {\n    pounds &lt;- paste(pounds, as.character(df[y, x]), sep = \"\")\n    if(x + over[z] &gt; 31)\n      x &lt;- x + over[z] - 31\n    else\n      x &lt;- x + over[z]\n  }\n  running_total &lt;- running_total * str_count(pounds, \"#\")\n}\nrunning_total\n\n[1] 6818112000"
-  },
-  {
-    "objectID": "2020/10/2020-10.html",
-    "href": "2020/10/2020-10.html",
-    "title": "Adapter Array",
-    "section": "",
-    "text": "df &lt;- read.csv(\"input.csv\")"
-  },
-  {
-    "objectID": "2020/10/2020-10.html#part-1",
-    "href": "2020/10/2020-10.html#part-1",
-    "title": "Adapter Array",
-    "section": "Part 1",
-    "text": "Part 1\n\ndf &lt;- df[order(df$jolts),]\ncount1 &lt;- 0\ncount3 &lt;- 0\nfor(r in 1:(nrow(df) - 1)) {\n  if(df[r+1,1] - df[r,1] == 1)\n    count1 &lt;- count1 + 1\n  else if(df[r+1,1] - df[r,1] == 3)\n    count3 &lt;- count3 + 1\n}\ncount1 * count3\n\n[1] 2414"
-  },
-  {
-    "objectID": "2020/10/2020-10.html#part-2",
-    "href": "2020/10/2020-10.html#part-2",
-    "title": "Adapter Array",
-    "section": "Part 2",
-    "text": "Part 2\n\ndf$paths &lt;- 0\ndf$paths[1] &lt;- 1\nfor(i in 2:nrow(df))\n  for(x in 1:3)\n    if((df$jolts[i] - x) %in% df$jolts)\n      df$paths[i] &lt;- df$paths[i] + df$paths[match(df$jolts[i] - x, df$jolts)]\nformat(df$paths[nrow(df) - 1], scientific=FALSE)\n\n[1] \"21156911906816\""
-  },
-  {
-    "objectID": "2018/01/2018-01.html",
-    "href": "2018/01/2018-01.html",
-    "title": "Chronal Calibration",
-    "section": "",
-    "text": "https://adventofcode.com/2018/day/1\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\")\nhead(dt)\n\n      V1\n   &lt;int&gt;\n1:   -14\n2:    15\n3:     9\n4:    19\n5:    18\n6:    14"
-  },
-  {
-    "objectID": "2018/01/2018-01.html#part-1",
-    "href": "2018/01/2018-01.html#part-1",
-    "title": "Chronal Calibration",
-    "section": "Part 1",
-    "text": "Part 1\n\nsum(dt$V1)\n\n[1] 425"
-  },
-  {
-    "objectID": "2018/01/2018-01.html#part-2",
-    "href": "2018/01/2018-01.html#part-2",
-    "title": "Chronal Calibration",
-    "section": "Part 2",
-    "text": "Part 2\n\nbreakFlag &lt;- FALSE\nre_pete &lt;- 1\nwhile (!breakFlag) {\n  vec &lt;- cumsum(rep(dt$V1, re_pete))\n  \n  twice &lt;- vec[duplicated(vec)]\n  \n  if (length(twice &gt;= 1)) {\n    print(twice[1])\n    breakFlag &lt;- TRUE\n  } else {\n    re_pete &lt;- re_pete + 1\n  }\n}\n\n[1] 57538"
-  },
-  {
-    "objectID": "2018/03/2018-03.html",
-    "href": "2018/03/2018-03.html",
-    "title": "No Matter How You Slice It",
-    "section": "",
-    "text": "library(data.table)\nlibrary(stringi)\ndt &lt;- readLines(\"input.txt\")\npattern &lt;- \n  \"#([0-9]{1,4}) @ ([0-9]{0,4}),([0-9]{0,4}): ([0-9]{0,4})x([0-9]{0,4})\"\ndt &lt;- \n  data.table(do.call(rbind, stri_match_all_regex(dt, pattern)))\ncolnames(dt) &lt;- c(\"input\", \"id\", \"xPos\", \"yPos\", \"xSize\", \"ySize\")\ndt &lt;- data.table(apply(dt[, 2:6], 2, as.numeric))\nhead(dt)\n\n      id  xPos  yPos xSize ySize\n   &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;\n1:     1   393   863    11    29\n2:     2   675   133    15    26\n3:     3   690   605    25    22\n4:     4   342   752    19    17\n5:     5   840    36    14    18\n6:     6   671   653    10    23"
-  },
-  {
-    "objectID": "2018/03/2018-03.html#part-1",
-    "href": "2018/03/2018-03.html#part-1",
-    "title": "No Matter How You Slice It",
-    "section": "Part 1",
-    "text": "Part 1\n\nmat &lt;- matrix(0, 1000, 1000)\nfor(x in 1:nrow(dt)) {\n  xPos &lt;- dt$xPos[x] + 1\n  xSize &lt;- dt$xSize[x] - 1\n  yPos &lt;- dt$yPos[x] + 1\n  ySize &lt;- dt$ySize[x] - 1\n  mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] &lt;- \n    mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] + 1\n}\nlength(mat[mat &gt;= 2])\n\n[1] 98005"
-  },
-  {
-    "objectID": "2018/03/2018-03.html#part-2",
-    "href": "2018/03/2018-03.html#part-2",
-    "title": "No Matter How You Slice It",
-    "section": "Part 2",
-    "text": "Part 2\n\nfor(x in 1:nrow(dt)) {\n  xPos &lt;- dt$xPos[x] + 1\n  xSize &lt;- dt$xSize[x] - 1\n  yPos &lt;- dt$yPos[x] + 1\n  ySize &lt;- dt$ySize[x] - 1\n  if (all(mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] == 1)) { print(x) }\n}\n\n[1] 331"
-  },
-  {
-    "objectID": "2026/01/2026-01.html",
-    "href": "2026/01/2026-01.html",
-    "title": "Dusty Shed",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2026/01/2026-01.html#part-1",
-    "href": "2026/01/2026-01.html#part-1",
-    "title": "Dusty Shed",
-    "section": "Part 1",
-    "text": "Part 1\nI didn’t even bother staying up for this given how much of a mess last year’s was and it turns out I should’ve because it was super easy.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  as.numeric() |&gt;\n  table() |&gt;\n  sort(decreasing = TRUE) |&gt;\n  head(3) |&gt;\n  names() |&gt;\n  as.numeric() |&gt;\n  prod()\n\n[1] 125968030"
-  },
-  {
-    "objectID": "2026/01/2026-01.html#part-2",
-    "href": "2026/01/2026-01.html#part-2",
-    "title": "Dusty Shed",
-    "section": "Part 2",
-    "text": "Part 2\n24 seconds and I wasn’t even trying to go fast…\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  as.numeric() |&gt;\n  table() |&gt;\n  sort() |&gt;\n  head(3) |&gt;\n  names() |&gt;\n  as.numeric() |&gt;\n  prod()\n\n[1] 40129375"
-  },
-  {
-    "objectID": "2025/02/2025-02.html",
-    "href": "2025/02/2025-02.html",
-    "title": "Gift Shop",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/02/2025-02.html#part-1",
-    "href": "2025/02/2025-02.html#part-1",
-    "title": "Gift Shop",
-    "section": "Part 1",
-    "text": "Part 1\nFun litle bit of regex. I’m pleased it was that easy.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split_1(',') |&gt;\n  stringr::str_split('-') |&gt;\n  purrr::map(\\(x) {\n    sq &lt;- x[1]:x[2]\n    sq[\n      sq |&gt;\n        as.character() |&gt;\n        stringr::str_detect('^(\\\\d+)(\\\\1)$')\n    ]\n  }) |&gt;\n  unlist() |&gt;\n  sum()\n\n[1] 12850231731"
-  },
-  {
-    "objectID": "2025/02/2025-02.html#part-2",
-    "href": "2025/02/2025-02.html#part-2",
-    "title": "Gift Shop",
-    "section": "Part 2",
-    "text": "Part 2\nJust a little regex modification. Nice and simple.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split_1(',') |&gt;\n  stringr::str_split('-') |&gt;\n  purrr::map(\\(x) {\n    sq &lt;- x[1]:x[2]\n    sq[\n      sq |&gt;\n        as.character() |&gt;\n        stringr::str_detect('^(\\\\d+)(\\\\1){1,}$')\n    ]\n  }) |&gt;\n  unlist() |&gt;\n  sum()\n\n[1] 24774350322"
-  },
-  {
-    "objectID": "2025/04/2025-04.html",
-    "href": "2025/04/2025-04.html",
-    "title": "Printing Department",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/04/2025-04.html#part-1",
-    "href": "2025/04/2025-04.html#part-1",
-    "title": "Printing Department",
-    "section": "Part 1",
-    "text": "Part 1\nThis is one of those ones where you do great on the test input and miss something on the real one and can’t figure it out. I was returning too early in a few edge cases. Literal edge cases. Where the toilet paper was on the edge of the grid.\n\nmat &lt;- mistlecode::read_matrix('input.txt')\nexpand.grid(\n  'y' = mat |&gt; nrow() |&gt; seq_len(),\n  'x' = mat |&gt; ncol() |&gt; seq_len()\n) |&gt;\n  purrr::pmap(\\(y, x) {\n    if (mat[y, x] == '.') return(c('.' = 4))\n    mistlecode::get_adjacent_values(y, x, mat) |&gt;\n      as.vector() |&gt;\n      table()\n  }) |&gt;\n  unlist() |&gt;\n  (\\(x) x[names(x) == '@'])() |&gt;\n  (\\(x) x[x &lt;= 4])() |&gt;\n  length()\n\n[1] 1516"
-  },
-  {
-    "objectID": "2025/04/2025-04.html#part-2",
-    "href": "2025/04/2025-04.html#part-2",
-    "title": "Printing Department",
-    "section": "Part 2",
-    "text": "Part 2\nA little bit more of me being not so bright on the execution and some waiting and there’s a solution.\n\nmat &lt;- mistlecode::read_matrix('input.txt')\nwiped &lt;- 0\ncoords &lt;-\n  expand.grid(\n    'y' = mat |&gt; nrow() |&gt; seq_len(),\n    'x' = mat |&gt; ncol() |&gt; seq_len()\n  )\ndo_wipe &lt;- function(mat) {\n  current &lt;- wiped\n  mat_copy &lt;- mat\n  coords |&gt;\n    purrr::pwalk(\\(y, x) {\n      if (mat[y, x] == '@') {\n        vals &lt;- \n          mistlecode::get_adjacent_values(y, x, mat) |&gt;\n          as.vector() |&gt;\n          table()\n        if (vals['@'] &lt;= 4) {\n          mat_copy[y, x] &lt;&lt;- '.'\n          wiped &lt;&lt;- wiped + 1\n        }\n      }\n    })\n  if (current != wiped) do_wipe(mat_copy) else wiped\n}\ndo_wipe(mat)\n\n[1] 9122"
-  },
-  {
-    "objectID": "2025/06/2025-06.html",
-    "href": "2025/06/2025-06.html",
-    "title": "Trash Compactor",
-    "section": "",
-    "text": "library(mistlecode)\n\noptions(scipen = 999)"
-  },
-  {
-    "objectID": "2025/06/2025-06.html#part-1",
-    "href": "2025/06/2025-06.html#part-1",
-    "title": "Trash Compactor",
-    "section": "Part 1",
-    "text": "Part 1\nUsed apply because it’s much better at this sort of thing than purrr::pmap().\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('\\\\s+') |&gt;\n  purrr::map(\\(x) x[x != '']) |&gt;\n  do.call(rbind, args = _) |&gt;\n  apply(\\(x) {\n    x[-length(x)] |&gt;\n      paste0(collapse = x[length(x)]) |&gt;\n      parse(text = _) |&gt;\n      eval()\n  }, MARGIN = 2) |&gt;\n  sum()\n\n[1] 4405895212738"
-  },
-  {
-    "objectID": "2025/06/2025-06.html#part-2",
-    "href": "2025/06/2025-06.html#part-2",
-    "title": "Trash Compactor",
-    "section": "Part 2",
-    "text": "Part 2\nTook me way too long to realize my problems where because numbers could be left or right padded and then I had to figure out how to deal with it.\n\nwhich_op &lt;-\n  'input.txt' |&gt; \n  readLines() |&gt;\n  utils::tail(1) |&gt;\n  stringr::str_split_1('') |&gt;\n  (\\(x) which(x != ' '))()\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  # utils::head(-1) |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      stringr::str_sub_all(start = which_op, end = c(which_op[-1] -1, nchar(x))) |&gt;\n      unlist()\n  }) |&gt;\n  do.call(rbind, args = _) |&gt;\n  apply(\\(x) {\n    x[-length(x)] |&gt;\n      stringr::str_split('') |&gt;\n      do.call(rbind, args = _) |&gt;\n      apply(paste0, MARGIN = 2, collapse = '') |&gt;\n      stringr::str_trim() |&gt;\n      (\\(x) x[x != ''])() |&gt;\n      paste0(collapse = x[length(x)]) |&gt;\n      parse(text = _) |&gt;\n      eval()\n  }, MARGIN = 2) |&gt;\n  sum()\n\n[1] 7450962489289"
-  },
-  {
-    "objectID": "2022/01/2022-01.html",
-    "href": "2022/01/2022-01.html",
-    "title": "Calorie Counting",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\nMy initial thought was to use data.table::fread but that skipped the spaces in the input by default. readLines keeps the spaces so I switched to that right away.\ndt &lt;- readLines(\"input.txt\")"
-  },
-  {
-    "objectID": "2022/01/2022-01.html#part-1",
-    "href": "2022/01/2022-01.html#part-1",
-    "title": "Calorie Counting",
-    "section": "Part 1",
-    "text": "Part 1\nThis was just a matter of getting a loop with a maximum value counter going. I knew from the get-go that I would need to use the global assignment operator inside the loop. For reasons I thought that naming my variable sum would work but got an error since that’s a reserved word in R (duh!). Find+replace helped get that sorted but my inner loop logic was still wrong. I realized that I was missing an else case to catch any time the maximum hadn’t changed, but the sum needed to be reset.\n\nsm &lt;- 0\nmaxsm &lt;- 0\nfor (x in dt) {\n  x &lt;- as.numeric(x)\n  if (!is.na(x)) {\n    sm &lt;&lt;- sm + x\n  } else if (sm &gt; maxsm) {\n    maxsm &lt;&lt;- sm\n    sm &lt;&lt;- 0\n  } else {\n    sm &lt;&lt;- 0\n  }\n}\nmaxsm\n\n[1] 68923"
-  },
-  {
-    "objectID": "2022/01/2022-01.html#part-2",
-    "href": "2022/01/2022-01.html#part-2",
-    "title": "Calorie Counting",
-    "section": "Part 2",
-    "text": "Part 2\nComing out of Part 1 was really strong, especially on Day 1. Instead of saving just the max sum, I made it a vector to record all sums. Then I just need to sort it, get the top three values, and sum those.\n\nsm &lt;- 0\nmaxsm &lt;- c()\nfor (x in dt) {\n  x &lt;- as.numeric(x)\n  if (!is.na(x)) {\n    sm &lt;&lt;- sm + x\n  } else  {\n    maxsm &lt;&lt;- c(maxsm, sm)\n    sm &lt;&lt;- 0\n  }\n}\nsum(sort(maxsm, decreasing = TRUE)[1:3])\n\n[1] 200044"
-  },
-  {
-    "objectID": "2022/03/2022-03.html",
-    "href": "2022/03/2022-03.html",
-    "title": "Rucksack Reorganization",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\n# dt &lt;- fread(\"input.txt\", header = FALSE)\ndt &lt;- readLines(\"input.txt\")\nThis already looks rough. readLines because it’s strings."
-  },
-  {
-    "objectID": "2022/03/2022-03.html#part-1",
-    "href": "2022/03/2022-03.html#part-1",
-    "title": "Rucksack Reorganization",
-    "section": "Part 1",
-    "text": "Part 1\nUltimately not too bad. I got to make use of \\(x) for an anonymous function. I messed up the second half of the string and had it started at the end of the first half. I got docked a minute for the bad answer but then was able to fix it in time for resubmission.\n\ndata.frame(\"input\" = dt) %&gt;%\n  mutate(V1 = substr(input, 1, nchar(input) / 2),\n         V2 = substr(input, nchar(input) / 2 + 1, nchar(input))) %&gt;%\n  apply(1, \\(x) {\n    v1 &lt;- unlist(strsplit(x[\"V1\"], \"\"))\n    v2 &lt;- unlist(strsplit(x[\"V2\"], \"\"))\n    \n    return(v1[v1 %in% v2])\n  }) %&gt;%\n  sapply(\\(x) {\n    x &lt;- unique(x)\n    sum(which(letters == x), (which(LETTERS == x) + 26), na.rm = TRUE)\n  }) %&gt;%\n  sum()\n\n[1] 7811"
-  },
-  {
-    "objectID": "2022/03/2022-03.html#part-2",
-    "href": "2022/03/2022-03.html#part-2",
-    "title": "Rucksack Reorganization",
-    "section": "Part 2",
-    "text": "Part 2\nI struggled with creating the groups for some reason. Once I had that going, the rest was pretty easy.\n\ndata.frame(\"input\" = dt) %&gt;%\n  mutate(\"group\" = rep(1:(nrow(.) / 3), each = 3)) -&gt; dt2\n\nd2 &lt;- c()\nfor(g in unique(dt2$group)) {\n  d &lt;- dt2$input[dt2$group == g]\n  \n  v1 &lt;- unlist(strsplit(d[1], \"\"))\n  v2 &lt;- unlist(strsplit(d[2], \"\"))\n  v3 &lt;- unlist(strsplit(d[3], \"\"))\n    \n  d2 &lt;&lt;- c(d2, unique(v3[v3 %in% v1[v1 %in% v2]]))\n}\n\nsapply(d2, \\(x) {\n    x &lt;- unique(x)\n    sum(which(letters == x), (which(LETTERS == x) + 26), na.rm = TRUE)\n  }) %&gt;%\n  sum()\n\n[1] 2639"
-  },
-  {
-    "objectID": "2022/05/2022-05.html",
-    "href": "2022/05/2022-05.html",
-    "title": "Supply Stacks",
-    "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\nThis was a big mess. It took me forever to read in the input and I eventually stumbled upon reaf_fwf because I couldn’t remember what a fixed-width file was. I kept looking for delimited readers and tried all sorts of crazy things.\nfile_name &lt;- \"input.txt\"\nmove &lt;- function(piles, i, ins, part) {\n  moveN &lt;- ins$X2[i]\n  fromN &lt;- ins$X3[i]\n  toN &lt;- ins$X4[i]\n  \n  from &lt;- piles[[fromN]]\n  to &lt;- piles[[toN]]\n  \n  if (part == 1) { to &lt;- c(rev(from[1:moveN]), to) }\n  else if (part == 2) { to &lt;- c(from[1:moveN], to) }\n  from &lt;- tail(from, -moveN)\n  \n  piles[[fromN]] &lt;- from[!is.na(from)]\n  piles[[toN]] &lt;- to[!is.na(to)]\n  \n  return(piles)\n}\n\ndo_part &lt;- function(part) {\n  dt &lt;- readLines(file_name)\n  piles &lt;- read_fwf(file = file_name, na = \"  \", n_max = which(dt == \"\") - 2)\n  \n  piles &lt;- piles |&gt; as.matrix()\n  piles &lt;-\n    piles |&gt;\n    ncol() |&gt;\n    seq_len()\n    lapply(\\(i) piles[, i]) |&gt;\n    lapply(\\(x) str_extract(x[x != \"\"], \"\\\\w\"))\n  \n  ins &lt;-\n    readLines(file_name) |&gt;\n    tail(-(which(dt == \"\") - 1)) |&gt;\n    str_match_all(\"move (\\\\d*) from (\\\\d*) to (\\\\d*)\") |&gt;\n    do.call(rbind, args = _) |&gt;\n    data.frame() |&gt;\n    lapply(as.numeric) |&gt;\n    data.frame()\n  \n  for (i in 1:nrow(ins)) {\n    piles &lt;- move(piles, i, ins, part = part)\n  }\n  piles |&gt;\n    lapply(\\(x) head(x, 1)) |&gt;\n    unlist() |&gt;\n    paste(collapse = \"\")\n}"
-  },
-  {
-    "objectID": "2022/05/2022-05.html#part-1",
-    "href": "2022/05/2022-05.html#part-1",
-    "title": "Supply Stacks",
-    "section": "Part 1",
-    "text": "Part 1\nOnce I had the input in, it was relatively smooth sailing. I missed the part in part 1 where the boxes move one by one (oh part 2, how I wish I knew you then…) but once I had that fixed, I was looking pretty good. I got the test input working but then the real input wasn’t working. I eventually realized that my regex \\\\d was missing any numbers greater than 9 once that was fixed, everything else was pretty easy.\n\ndo_part(1)\n\nRows: 8 Columns: 9\n── Column specification ────────────────────────────────────────────────────────\n\nchr (9): X1, X2, X3, X4, X5, X6, X7, X8, X9\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\nWarning in lapply(data.frame(str_match_all(tail(readLines(file_name),\n-(which(dt == : NAs introduced by coercion\n\n\n[1] \"ZBDRNPMVH\""
-  },
-  {
-    "objectID": "2022/05/2022-05.html#part-2",
-    "href": "2022/05/2022-05.html#part-2",
-    "title": "Supply Stacks",
-    "section": "Part 2",
-    "text": "Part 2\nAfter firing off a celebratory text message, I read part 2, deleted my rev and was done in 52 seconds!\n\ndo_part(2)\n\nRows: 8 Columns: 9\n── Column specification ────────────────────────────────────────────────────────\n\nchr (9): X1, X2, X3, X4, X5, X6, X7, X8, X9\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\nWarning in lapply(data.frame(str_match_all(tail(readLines(file_name),\n-(which(dt == : NAs introduced by coercion\n\n\n[1] \"WDLPFNNNB\""
+    "text": "Part 2\n\noctopus &lt;- octopusM |&gt;\n  strsplit(\"\") %&gt;%\n  do.call(rbind, .) |&gt;\n  as.matrix() |&gt;\n  apply(1, as.numeric) |&gt;\n  t()\n\ni &lt;- 1\n\nwhile(TRUE) {\n  octopus &lt;- octopus + 1\n  \n  while(any(octopus &gt; 9)) {\n    flash &lt;- which(octopus &gt; 9, arr.ind = TRUE)\n    octopus[octopus &gt; 9] &lt;- 0\n    for(x in 1:nrow(flash)) {\n      adj &lt;- \n        get_adjacent(flash[x, \"col\"], flash[x, \"row\"], octopusCol, octopusRow)\n      \n      octopus[adj[,\"row\"], adj[,\"col\"]] &lt;- \n        apply(octopus[adj[,\"row\"], adj[,\"col\"]], c(1, 2), \n              \\(x) { ifelse(x == 0, 0, x + 1) })\n    }\n  }\n  if (length(octopus[octopus == 0]) == octopusRow * octopusCol) {\n    print(i)\n    break\n  } else { i &lt;- i + 1 }\n}\n\n[1] 222"
   },
   {
     "objectID": "2021/02/2021-02.html",
@@ -1169,46 +532,704 @@
     "text": "Speed Edition\nBase R once again beats out data.table by just a little bit. The big difference here was moving from colSums to sum, although readLines instead of fread does play a part.\nFastest solution\n\ndtM &lt;- data.frame(\"V1\" = readLines(\"input.txt\"))\ndtM &lt;- tidyr::separate(dtM, \"V1\", c(\"d\", \"n\"), sep = \" \", convert = TRUE)\n\n# part 1\ndt &lt;- dtM\ndt$n &lt;- ifelse(dt$d == \"down\", dt$n * -1, dt$n)\nabs(sum(dt$n[dt$d == \"forward\"]) * sum(dt$n[dt$d != \"forward\"]))\n\n[1] 1635930\n\n# part 2\ndt &lt;- dtM\ndt$aim &lt;- cumsum(ifelse(dt$d == \"up\", dt$n * -1, \n                        ifelse(dt$d == \"forward\", 0, dt$n)))\nsum(ifelse(dt$d == \"forward\", dt$n, 0), na.rm = TRUE) *\n  sum(ifelse(dt$d == \"forward\", dt$aim * dt$n, 0), na.rm = TRUE)\n\n[1] 1781819478"
   },
   {
-    "objectID": "2021/11/2021-11.html",
-    "href": "2021/11/2021-11.html",
-    "title": "Dumbo Octopus",
+    "objectID": "2022/05/2022-05.html",
+    "href": "2022/05/2022-05.html",
+    "title": "Supply Stacks",
     "section": "",
-    "text": "library(tidyverse)\nlibrary(data.table)\noctopusM &lt;- readLines(\"input.txt\")"
+    "text": "library(tidyverse)\nlibrary(data.table)\nThis was a big mess. It took me forever to read in the input and I eventually stumbled upon reaf_fwf because I couldn’t remember what a fixed-width file was. I kept looking for delimited readers and tried all sorts of crazy things.\nfile_name &lt;- \"input.txt\"\nmove &lt;- function(piles, i, ins, part) {\n  moveN &lt;- ins$X2[i]\n  fromN &lt;- ins$X3[i]\n  toN &lt;- ins$X4[i]\n  \n  from &lt;- piles[[fromN]]\n  to &lt;- piles[[toN]]\n  \n  if (part == 1) { to &lt;- c(rev(from[1:moveN]), to) }\n  else if (part == 2) { to &lt;- c(from[1:moveN], to) }\n  from &lt;- tail(from, -moveN)\n  \n  piles[[fromN]] &lt;- from[!is.na(from)]\n  piles[[toN]] &lt;- to[!is.na(to)]\n  \n  return(piles)\n}\n\ndo_part &lt;- function(part) {\n  dt &lt;- readLines(file_name)\n  piles &lt;- read_fwf(file = file_name, na = \"  \", n_max = which(dt == \"\") - 2)\n  \n  piles &lt;- piles |&gt; as.matrix()\n  piles &lt;-\n    piles |&gt;\n    ncol() |&gt;\n    seq_len()\n    lapply(\\(i) piles[, i]) |&gt;\n    lapply(\\(x) str_extract(x[x != \"\"], \"\\\\w\"))\n  \n  ins &lt;-\n    readLines(file_name) |&gt;\n    tail(-(which(dt == \"\") - 1)) |&gt;\n    str_match_all(\"move (\\\\d*) from (\\\\d*) to (\\\\d*)\") |&gt;\n    do.call(rbind, args = _) |&gt;\n    data.frame() |&gt;\n    lapply(as.numeric) |&gt;\n    data.frame()\n  \n  for (i in 1:nrow(ins)) {\n    piles &lt;- move(piles, i, ins, part = part)\n  }\n  piles |&gt;\n    lapply(\\(x) head(x, 1)) |&gt;\n    unlist() |&gt;\n    paste(collapse = \"\")\n}"
   },
   {
-    "objectID": "2021/11/2021-11.html#part-1",
-    "href": "2021/11/2021-11.html#part-1",
-    "title": "Dumbo Octopus",
+    "objectID": "2022/05/2022-05.html#part-1",
+    "href": "2022/05/2022-05.html#part-1",
+    "title": "Supply Stacks",
     "section": "Part 1",
-    "text": "Part 1\n\noctopus &lt;- octopusM |&gt;\n  strsplit(\"\") %&gt;%\n  do.call(rbind, .) |&gt;\n  as.matrix() |&gt;\n  apply(1, as.numeric) |&gt;\n  t()\n\noctopusCol &lt;- ncol(octopus)\noctopusRow &lt;- nrow(octopus)\n\nflash_counter &lt;- 0\n\nget_adjacent &lt;- function(xx, yy, ncol, nrow) {\n  x &lt;- xx; y &lt;- yy\n  x &lt;- (x-1):(x+1); y &lt;- (y-1):(y+1)\n  \n  x &lt;- x[sapply(x, \\(j) between(j, 1, ncol))]\n  y &lt;- y[sapply(y, \\(j) between(j, 1, nrow))]\n\n  expand.grid(\"col\" = x, \"row\" = y) |&gt;\n    filter(!(col == xx & row == yy)) |&gt;\n    as.matrix()\n}\n\nfor(i in 1:100) {\n  octopus &lt;- octopus + 1\n  \n  while(any(octopus &gt; 9)) {\n    flash &lt;- which(octopus &gt; 9, arr.ind = TRUE)\n    octopus[octopus &gt; 9] &lt;- 0\n    for(x in 1:nrow(flash)) {\n      adj &lt;- \n        get_adjacent(flash[x, \"col\"], flash[x, \"row\"], octopusCol, octopusRow)\n      \n      octopus[adj[,\"row\"], adj[,\"col\"]] &lt;- \n        apply(octopus[adj[,\"row\"], adj[,\"col\"]], c(1, 2), \n              \\(x) { ifelse(x == 0, 0, x + 1) })\n    }\n  }\n  flash_counter &lt;&lt;- flash_counter + length(octopus[octopus == 0])\n}\nflash_counter\n\n[1] 1603"
+    "text": "Part 1\nOnce I had the input in, it was relatively smooth sailing. I missed the part in part 1 where the boxes move one by one (oh part 2, how I wish I knew you then…) but once I had that fixed, I was looking pretty good. I got the test input working but then the real input wasn’t working. I eventually realized that my regex \\\\d was missing any numbers greater than 9 once that was fixed, everything else was pretty easy.\n\ndo_part(1)\n\nRows: 8 Columns: 9\n── Column specification ────────────────────────────────────────────────────────\n\nchr (9): X1, X2, X3, X4, X5, X6, X7, X8, X9\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\nWarning in lapply(data.frame(str_match_all(tail(readLines(file_name),\n-(which(dt == : NAs introduced by coercion\n\n\n[1] \"ZBDRNPMVH\""
   },
   {
-    "objectID": "2021/11/2021-11.html#part-2",
-    "href": "2021/11/2021-11.html#part-2",
-    "title": "Dumbo Octopus",
+    "objectID": "2022/05/2022-05.html#part-2",
+    "href": "2022/05/2022-05.html#part-2",
+    "title": "Supply Stacks",
     "section": "Part 2",
-    "text": "Part 2\n\noctopus &lt;- octopusM |&gt;\n  strsplit(\"\") %&gt;%\n  do.call(rbind, .) |&gt;\n  as.matrix() |&gt;\n  apply(1, as.numeric) |&gt;\n  t()\n\ni &lt;- 1\n\nwhile(TRUE) {\n  octopus &lt;- octopus + 1\n  \n  while(any(octopus &gt; 9)) {\n    flash &lt;- which(octopus &gt; 9, arr.ind = TRUE)\n    octopus[octopus &gt; 9] &lt;- 0\n    for(x in 1:nrow(flash)) {\n      adj &lt;- \n        get_adjacent(flash[x, \"col\"], flash[x, \"row\"], octopusCol, octopusRow)\n      \n      octopus[adj[,\"row\"], adj[,\"col\"]] &lt;- \n        apply(octopus[adj[,\"row\"], adj[,\"col\"]], c(1, 2), \n              \\(x) { ifelse(x == 0, 0, x + 1) })\n    }\n  }\n  if (length(octopus[octopus == 0]) == octopusRow * octopusCol) {\n    print(i)\n    break\n  } else { i &lt;- i + 1 }\n}\n\n[1] 222"
+    "text": "Part 2\nAfter firing off a celebratory text message, I read part 2, deleted my rev and was done in 52 seconds!\n\ndo_part(2)\n\nRows: 8 Columns: 9\n── Column specification ────────────────────────────────────────────────────────\n\nchr (9): X1, X2, X3, X4, X5, X6, X7, X8, X9\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\nWarning in lapply(data.frame(str_match_all(tail(readLines(file_name),\n-(which(dt == : NAs introduced by coercion\n\n\n[1] \"WDLPFNNNB\""
   },
   {
-    "objectID": "2018/05/2018-05.html",
-    "href": "2018/05/2018-05.html",
-    "title": "Alchemical Reduction",
+    "objectID": "2022/03/2022-03.html",
+    "href": "2022/03/2022-03.html",
+    "title": "Rucksack Reorganization",
     "section": "",
-    "text": "library(stringi)\nlibrary(tidyverse)\nlibrary(data.table)\ndt &lt;- readLines(\"input.txt\")\ndt &lt;- unlist(strsplit(dt, \"\"))"
+    "text": "library(tidyverse)\nlibrary(data.table)\n# dt &lt;- fread(\"input.txt\", header = FALSE)\ndt &lt;- readLines(\"input.txt\")\nThis already looks rough. readLines because it’s strings."
   },
   {
-    "objectID": "2018/05/2018-05.html#part-1",
-    "href": "2018/05/2018-05.html#part-1",
-    "title": "Alchemical Reduction",
+    "objectID": "2022/03/2022-03.html#part-1",
+    "href": "2022/03/2022-03.html#part-1",
+    "title": "Rucksack Reorganization",
     "section": "Part 1",
-    "text": "Part 1\n\nreduced &lt;- TRUE\nwhile(reduced) {\n  old &lt;- length(dt)\n  for (x in 1:(old - 1)) {\n    if (dt[x] != dt[x + 1] & toupper(dt[x]) == toupper(dt[x + 1])) {\n      dt[c(x, x + 1)] &lt;- \"\"\n      reduced &lt;- TRUE\n    }\n  }\n  dt &lt;- dt[dt != \"\"]\n  if(old == length(dt)) {\n    reduced &lt;- FALSE\n  }\n}\nlength(dt)\n\n[1] 10598"
+    "text": "Part 1\nUltimately not too bad. I got to make use of \\(x) for an anonymous function. I messed up the second half of the string and had it started at the end of the first half. I got docked a minute for the bad answer but then was able to fix it in time for resubmission.\n\ndata.frame(\"input\" = dt) %&gt;%\n  mutate(V1 = substr(input, 1, nchar(input) / 2),\n         V2 = substr(input, nchar(input) / 2 + 1, nchar(input))) %&gt;%\n  apply(1, \\(x) {\n    v1 &lt;- unlist(strsplit(x[\"V1\"], \"\"))\n    v2 &lt;- unlist(strsplit(x[\"V2\"], \"\"))\n    \n    return(v1[v1 %in% v2])\n  }) %&gt;%\n  sapply(\\(x) {\n    x &lt;- unique(x)\n    sum(which(letters == x), (which(LETTERS == x) + 26), na.rm = TRUE)\n  }) %&gt;%\n  sum()\n\n[1] 7811"
   },
   {
-    "objectID": "2018/05/2018-05.html#part-2",
-    "href": "2018/05/2018-05.html#part-2",
-    "title": "Alchemical Reduction",
+    "objectID": "2022/03/2022-03.html#part-2",
+    "href": "2022/03/2022-03.html#part-2",
+    "title": "Rucksack Reorganization",
     "section": "Part 2",
-    "text": "Part 2\n\nsapply(1:26, function(l) {\n  tmp &lt;- stri_replace_all_regex(dt, paste0(letters[l], \"|\", LETTERS[l]), \"\")\n  reduced &lt;- TRUE\n  while (reduced) {\n    old &lt;- length(tmp)\n    for (x in 1:(old - 1)) {\n      if (tmp[x] != tmp[x + 1] & toupper(tmp[x]) == toupper(tmp[x + 1])) {\n        tmp[c(x, x + 1)] &lt;- \"\"\n        reduced &lt;- TRUE\n      }\n    }\n    tmp &lt;- tmp[tmp != \"\"]\n    if (old == length(tmp)) {\n      reduced &lt;- FALSE\n    }\n  }\n  length(tmp)\n}) |&gt;\n  min()\n\n[1] 5312"
+    "text": "Part 2\nI struggled with creating the groups for some reason. Once I had that going, the rest was pretty easy.\n\ndata.frame(\"input\" = dt) %&gt;%\n  mutate(\"group\" = rep(1:(nrow(.) / 3), each = 3)) -&gt; dt2\n\nd2 &lt;- c()\nfor(g in unique(dt2$group)) {\n  d &lt;- dt2$input[dt2$group == g]\n  \n  v1 &lt;- unlist(strsplit(d[1], \"\"))\n  v2 &lt;- unlist(strsplit(d[2], \"\"))\n  v3 &lt;- unlist(strsplit(d[3], \"\"))\n    \n  d2 &lt;&lt;- c(d2, unique(v3[v3 %in% v1[v1 %in% v2]]))\n}\n\nsapply(d2, \\(x) {\n    x &lt;- unique(x)\n    sum(which(letters == x), (which(LETTERS == x) + 26), na.rm = TRUE)\n  }) %&gt;%\n  sum()\n\n[1] 2639"
+  },
+  {
+    "objectID": "2022/01/2022-01.html",
+    "href": "2022/01/2022-01.html",
+    "title": "Calorie Counting",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\nMy initial thought was to use data.table::fread but that skipped the spaces in the input by default. readLines keeps the spaces so I switched to that right away.\ndt &lt;- readLines(\"input.txt\")"
+  },
+  {
+    "objectID": "2022/01/2022-01.html#part-1",
+    "href": "2022/01/2022-01.html#part-1",
+    "title": "Calorie Counting",
+    "section": "Part 1",
+    "text": "Part 1\nThis was just a matter of getting a loop with a maximum value counter going. I knew from the get-go that I would need to use the global assignment operator inside the loop. For reasons I thought that naming my variable sum would work but got an error since that’s a reserved word in R (duh!). Find+replace helped get that sorted but my inner loop logic was still wrong. I realized that I was missing an else case to catch any time the maximum hadn’t changed, but the sum needed to be reset.\n\nsm &lt;- 0\nmaxsm &lt;- 0\nfor (x in dt) {\n  x &lt;- as.numeric(x)\n  if (!is.na(x)) {\n    sm &lt;&lt;- sm + x\n  } else if (sm &gt; maxsm) {\n    maxsm &lt;&lt;- sm\n    sm &lt;&lt;- 0\n  } else {\n    sm &lt;&lt;- 0\n  }\n}\nmaxsm\n\n[1] 68923"
+  },
+  {
+    "objectID": "2022/01/2022-01.html#part-2",
+    "href": "2022/01/2022-01.html#part-2",
+    "title": "Calorie Counting",
+    "section": "Part 2",
+    "text": "Part 2\nComing out of Part 1 was really strong, especially on Day 1. Instead of saving just the max sum, I made it a vector to record all sums. Then I just need to sort it, get the top three values, and sum those.\n\nsm &lt;- 0\nmaxsm &lt;- c()\nfor (x in dt) {\n  x &lt;- as.numeric(x)\n  if (!is.na(x)) {\n    sm &lt;&lt;- sm + x\n  } else  {\n    maxsm &lt;&lt;- c(maxsm, sm)\n    sm &lt;&lt;- 0\n  }\n}\nsum(sort(maxsm, decreasing = TRUE)[1:3])\n\n[1] 200044"
+  },
+  {
+    "objectID": "2025/06/2025-06.html",
+    "href": "2025/06/2025-06.html",
+    "title": "Trash Compactor",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/06/2025-06.html#part-1",
+    "href": "2025/06/2025-06.html#part-1",
+    "title": "Trash Compactor",
+    "section": "Part 1",
+    "text": "Part 1\nUsed apply because it’s much better at this sort of thing than purrr::pmap().\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('\\\\s+') |&gt;\n  purrr::map(\\(x) x[x != '']) |&gt;\n  do.call(rbind, args = _) |&gt;\n  apply(\\(x) {\n    x[-length(x)] |&gt;\n      paste0(collapse = x[length(x)]) |&gt;\n      parse(text = _) |&gt;\n      eval()\n  }, MARGIN = 2) |&gt;\n  sum()\n\n[1] 4405895212738"
+  },
+  {
+    "objectID": "2025/06/2025-06.html#part-2",
+    "href": "2025/06/2025-06.html#part-2",
+    "title": "Trash Compactor",
+    "section": "Part 2",
+    "text": "Part 2\nTook me way too long to realize my problems where because numbers could be left or right padded and then I had to figure out how to deal with it.\n\nwhich_op &lt;-\n  'input.txt' |&gt; \n  readLines() |&gt;\n  utils::tail(1) |&gt;\n  stringr::str_split_1('') |&gt;\n  (\\(x) which(x != ' '))()\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  # utils::head(-1) |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      stringr::str_sub_all(start = which_op, end = c(which_op[-1] -1, nchar(x))) |&gt;\n      unlist()\n  }) |&gt;\n  do.call(rbind, args = _) |&gt;\n  apply(\\(x) {\n    x[-length(x)] |&gt;\n      stringr::str_split('') |&gt;\n      do.call(rbind, args = _) |&gt;\n      apply(paste0, MARGIN = 2, collapse = '') |&gt;\n      stringr::str_trim() |&gt;\n      (\\(x) x[x != ''])() |&gt;\n      paste0(collapse = x[length(x)]) |&gt;\n      parse(text = _) |&gt;\n      eval()\n  }, MARGIN = 2) |&gt;\n  sum()\n\n[1] 7450962489289"
+  },
+  {
+    "objectID": "2025/04/2025-04.html",
+    "href": "2025/04/2025-04.html",
+    "title": "Printing Department",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/04/2025-04.html#part-1",
+    "href": "2025/04/2025-04.html#part-1",
+    "title": "Printing Department",
+    "section": "Part 1",
+    "text": "Part 1\nThis is one of those ones where you do great on the test input and miss something on the real one and can’t figure it out. I was returning too early in a few edge cases. Literal edge cases. Where the toilet paper was on the edge of the grid.\n\nmat &lt;- mistlecode::read_matrix('input.txt')\nexpand.grid(\n  'y' = mat |&gt; nrow() |&gt; seq_len(),\n  'x' = mat |&gt; ncol() |&gt; seq_len()\n) |&gt;\n  purrr::pmap(\\(y, x) {\n    if (mat[y, x] == '.') return(c('.' = 4))\n    mistlecode::get_adjacent_values(y, x, mat) |&gt;\n      as.vector() |&gt;\n      table()\n  }) |&gt;\n  unlist() |&gt;\n  (\\(x) x[names(x) == '@'])() |&gt;\n  (\\(x) x[x &lt;= 4])() |&gt;\n  length()\n\n[1] 1516"
+  },
+  {
+    "objectID": "2025/04/2025-04.html#part-2",
+    "href": "2025/04/2025-04.html#part-2",
+    "title": "Printing Department",
+    "section": "Part 2",
+    "text": "Part 2\nA little bit more of me being not so bright on the execution and some waiting and there’s a solution.\n\nmat &lt;- mistlecode::read_matrix('input.txt')\nwiped &lt;- 0\ncoords &lt;-\n  expand.grid(\n    'y' = mat |&gt; nrow() |&gt; seq_len(),\n    'x' = mat |&gt; ncol() |&gt; seq_len()\n  )\ndo_wipe &lt;- function(mat) {\n  current &lt;- wiped\n  mat_copy &lt;- mat\n  coords |&gt;\n    purrr::pwalk(\\(y, x) {\n      if (mat[y, x] == '@') {\n        vals &lt;- \n          mistlecode::get_adjacent_values(y, x, mat) |&gt;\n          as.vector() |&gt;\n          table()\n        if (vals['@'] &lt;= 4) {\n          mat_copy[y, x] &lt;&lt;- '.'\n          wiped &lt;&lt;- wiped + 1\n        }\n      }\n    })\n  if (current != wiped) do_wipe(mat_copy) else wiped\n}\ndo_wipe(mat)\n\n[1] 9122"
+  },
+  {
+    "objectID": "2025/02/2025-02.html",
+    "href": "2025/02/2025-02.html",
+    "title": "Gift Shop",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/02/2025-02.html#part-1",
+    "href": "2025/02/2025-02.html#part-1",
+    "title": "Gift Shop",
+    "section": "Part 1",
+    "text": "Part 1\nFun litle bit of regex. I’m pleased it was that easy.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split_1(',') |&gt;\n  stringr::str_split('-') |&gt;\n  purrr::map(\\(x) {\n    sq &lt;- x[1]:x[2]\n    sq[\n      sq |&gt;\n        as.character() |&gt;\n        stringr::str_detect('^(\\\\d+)(\\\\1)$')\n    ]\n  }) |&gt;\n  unlist() |&gt;\n  sum()\n\n[1] 12850231731"
+  },
+  {
+    "objectID": "2025/02/2025-02.html#part-2",
+    "href": "2025/02/2025-02.html#part-2",
+    "title": "Gift Shop",
+    "section": "Part 2",
+    "text": "Part 2\nJust a little regex modification. Nice and simple.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split_1(',') |&gt;\n  stringr::str_split('-') |&gt;\n  purrr::map(\\(x) {\n    sq &lt;- x[1]:x[2]\n    sq[\n      sq |&gt;\n        as.character() |&gt;\n        stringr::str_detect('^(\\\\d+)(\\\\1){1,}$')\n    ]\n  }) |&gt;\n  unlist() |&gt;\n  sum()\n\n[1] 24774350322"
+  },
+  {
+    "objectID": "2026/01/2026-01.html",
+    "href": "2026/01/2026-01.html",
+    "title": "Dusty Shed",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2026/01/2026-01.html#part-1",
+    "href": "2026/01/2026-01.html#part-1",
+    "title": "Dusty Shed",
+    "section": "Part 1",
+    "text": "Part 1\nI didn’t even bother staying up for this given how much of a mess last year’s was and it turns out I should’ve because it was super easy.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  as.numeric() |&gt;\n  table() |&gt;\n  sort(decreasing = TRUE) |&gt;\n  head(3) |&gt;\n  names() |&gt;\n  as.numeric() |&gt;\n  prod()\n\n[1] 125968030"
+  },
+  {
+    "objectID": "2026/01/2026-01.html#part-2",
+    "href": "2026/01/2026-01.html#part-2",
+    "title": "Dusty Shed",
+    "section": "Part 2",
+    "text": "Part 2\n24 seconds and I wasn’t even trying to go fast…\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  as.numeric() |&gt;\n  table() |&gt;\n  sort() |&gt;\n  head(3) |&gt;\n  names() |&gt;\n  as.numeric() |&gt;\n  prod()\n\n[1] 40129375"
+  },
+  {
+    "objectID": "2018/03/2018-03.html",
+    "href": "2018/03/2018-03.html",
+    "title": "No Matter How You Slice It",
+    "section": "",
+    "text": "library(data.table)\nlibrary(stringi)\ndt &lt;- readLines(\"input.txt\")\npattern &lt;- \n  \"#([0-9]{1,4}) @ ([0-9]{0,4}),([0-9]{0,4}): ([0-9]{0,4})x([0-9]{0,4})\"\ndt &lt;- \n  data.table(do.call(rbind, stri_match_all_regex(dt, pattern)))\ncolnames(dt) &lt;- c(\"input\", \"id\", \"xPos\", \"yPos\", \"xSize\", \"ySize\")\ndt &lt;- data.table(apply(dt[, 2:6], 2, as.numeric))\nhead(dt)\n\n      id  xPos  yPos xSize ySize\n   &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;\n1:     1   393   863    11    29\n2:     2   675   133    15    26\n3:     3   690   605    25    22\n4:     4   342   752    19    17\n5:     5   840    36    14    18\n6:     6   671   653    10    23"
+  },
+  {
+    "objectID": "2018/03/2018-03.html#part-1",
+    "href": "2018/03/2018-03.html#part-1",
+    "title": "No Matter How You Slice It",
+    "section": "Part 1",
+    "text": "Part 1\n\nmat &lt;- matrix(0, 1000, 1000)\nfor(x in 1:nrow(dt)) {\n  xPos &lt;- dt$xPos[x] + 1\n  xSize &lt;- dt$xSize[x] - 1\n  yPos &lt;- dt$yPos[x] + 1\n  ySize &lt;- dt$ySize[x] - 1\n  mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] &lt;- \n    mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] + 1\n}\nlength(mat[mat &gt;= 2])\n\n[1] 98005"
+  },
+  {
+    "objectID": "2018/03/2018-03.html#part-2",
+    "href": "2018/03/2018-03.html#part-2",
+    "title": "No Matter How You Slice It",
+    "section": "Part 2",
+    "text": "Part 2\n\nfor(x in 1:nrow(dt)) {\n  xPos &lt;- dt$xPos[x] + 1\n  xSize &lt;- dt$xSize[x] - 1\n  yPos &lt;- dt$yPos[x] + 1\n  ySize &lt;- dt$ySize[x] - 1\n  if (all(mat[xPos:(xPos + xSize), yPos:(yPos + ySize)] == 1)) { print(x) }\n}\n\n[1] 331"
+  },
+  {
+    "objectID": "2018/01/2018-01.html",
+    "href": "2018/01/2018-01.html",
+    "title": "Chronal Calibration",
+    "section": "",
+    "text": "https://adventofcode.com/2018/day/1\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\")\nhead(dt)\n\n      V1\n   &lt;int&gt;\n1:   -14\n2:    15\n3:     9\n4:    19\n5:    18\n6:    14"
+  },
+  {
+    "objectID": "2018/01/2018-01.html#part-1",
+    "href": "2018/01/2018-01.html#part-1",
+    "title": "Chronal Calibration",
+    "section": "Part 1",
+    "text": "Part 1\n\nsum(dt$V1)\n\n[1] 425"
+  },
+  {
+    "objectID": "2018/01/2018-01.html#part-2",
+    "href": "2018/01/2018-01.html#part-2",
+    "title": "Chronal Calibration",
+    "section": "Part 2",
+    "text": "Part 2\n\nbreakFlag &lt;- FALSE\nre_pete &lt;- 1\nwhile (!breakFlag) {\n  vec &lt;- cumsum(rep(dt$V1, re_pete))\n  \n  twice &lt;- vec[duplicated(vec)]\n  \n  if (length(twice &gt;= 1)) {\n    print(twice[1])\n    breakFlag &lt;- TRUE\n  } else {\n    re_pete &lt;- re_pete + 1\n  }\n}\n\n[1] 57538"
+  },
+  {
+    "objectID": "2020/10/2020-10.html",
+    "href": "2020/10/2020-10.html",
+    "title": "Adapter Array",
+    "section": "",
+    "text": "df &lt;- read.csv(\"input.csv\")"
+  },
+  {
+    "objectID": "2020/10/2020-10.html#part-1",
+    "href": "2020/10/2020-10.html#part-1",
+    "title": "Adapter Array",
+    "section": "Part 1",
+    "text": "Part 1\n\ndf &lt;- df[order(df$jolts),]\ncount1 &lt;- 0\ncount3 &lt;- 0\nfor(r in 1:(nrow(df) - 1)) {\n  if(df[r+1,1] - df[r,1] == 1)\n    count1 &lt;- count1 + 1\n  else if(df[r+1,1] - df[r,1] == 3)\n    count3 &lt;- count3 + 1\n}\ncount1 * count3\n\n[1] 2414"
+  },
+  {
+    "objectID": "2020/10/2020-10.html#part-2",
+    "href": "2020/10/2020-10.html#part-2",
+    "title": "Adapter Array",
+    "section": "Part 2",
+    "text": "Part 2\n\ndf$paths &lt;- 0\ndf$paths[1] &lt;- 1\nfor(i in 2:nrow(df))\n  for(x in 1:3)\n    if((df$jolts[i] - x) %in% df$jolts)\n      df$paths[i] &lt;- df$paths[i] + df$paths[match(df$jolts[i] - x, df$jolts)]\nformat(df$paths[nrow(df) - 1], scientific=FALSE)\n\n[1] \"21156911906816\""
+  },
+  {
+    "objectID": "2020/03/2020-03.html",
+    "href": "2020/03/2020-03.html",
+    "title": "Toboggan Trajectory",
+    "section": "",
+    "text": "library(stringr)\ndf &lt;- read.csv(\"input2.csv\")"
+  },
+  {
+    "objectID": "2020/03/2020-03.html#part-1",
+    "href": "2020/03/2020-03.html#part-1",
+    "title": "Toboggan Trajectory",
+    "section": "Part 1",
+    "text": "Part 1\n\nx &lt;- 1\npounds &lt;- \"\"\nxVals &lt;- c()\n\nfor(y in 1:323) {\n  pounds &lt;- paste(pounds, as.character(df[y, x]), sep = \"\")\n  if(x + 3 &gt; 31)\n    x &lt;- x + 3 - 31\n  else\n    x &lt;- x + 3\n  xVals &lt;- append(xVals, as.character(x))\n}\n\nstr_count(pounds, \"#\")\n\n[1] 228"
+  },
+  {
+    "objectID": "2020/03/2020-03.html#part-2",
+    "href": "2020/03/2020-03.html#part-2",
+    "title": "Toboggan Trajectory",
+    "section": "Part 2",
+    "text": "Part 2\n\nover &lt;- c(1, 3, 5, 7, 1)\ndown &lt;- c(1, 1, 1, 1, 2)\nrunning_total &lt;- 1\n\nfor(z in 1:5) {\n  x &lt;- 1\n  pounds &lt;- \"\"\n\n  for(y in seq(1, 323, by = down[z])) {\n    pounds &lt;- paste(pounds, as.character(df[y, x]), sep = \"\")\n    if(x + over[z] &gt; 31)\n      x &lt;- x + over[z] - 31\n    else\n      x &lt;- x + over[z]\n  }\n  running_total &lt;- running_total * str_count(pounds, \"#\")\n}\nrunning_total\n\n[1] 6818112000"
+  },
+  {
+    "objectID": "2020/01/2020-01.html",
+    "href": "2020/01/2020-01.html",
+    "title": "Report Repair",
+    "section": "",
+    "text": "library(tidyverse)\n\ndf &lt;- read.csv(\"Input.csv\")\nhead(df)\n\n  values\n1   1768\n2   1847\n3   1905\n4   1713\n5   1826\n6   1846"
+  },
+  {
+    "objectID": "2020/01/2020-01.html#part-1",
+    "href": "2020/01/2020-01.html#part-1",
+    "title": "Report Repair",
+    "section": "Part 1",
+    "text": "Part 1\n\nkey &lt;- NA\n\nfor(x in 1:200) {\n  for(y in 1:200) {\n    if((df$values[x] + df$values[y]) == 2020) {\n      print(paste(df$values[x], df$values[y]))\n      key &lt;- df$values[x] * df$values[y]\n      print(key)\n    }\n    if(!is.na(key))\n      break\n  }\n}\n\n[1] \"1825 195\"\n[1] 355875"
+  },
+  {
+    "objectID": "2020/01/2020-01.html#part-2",
+    "href": "2020/01/2020-01.html#part-2",
+    "title": "Report Repair",
+    "section": "Part 2",
+    "text": "Part 2\n\nkey &lt;- NA\n\nfor(x in 1:200) {\n  for(y in 1:200) {\n    for(z in 1:200) {\n      if((df$values[x] + df$values[y]) + df$values[z] == 2020) {\n        print(paste(df$values[x], df$values[y], df$values[z]))\n        key &lt;- df$values[x] * df$values[y] * df$values[z]\n        print(key)\n      }\n      if(!is.na(key))\n        break\n    }\n  }\n}\n\n[1] \"346 1380 294\"\n[1] 140379120"
+  },
+  {
+    "objectID": "2021/13/2021-13.html",
+    "href": "2021/13/2021-13.html",
+    "title": "Transparent Origami",
+    "section": "",
+    "text": "library(stringr)\nlibrary(data.table)\nlibrary(tidyverse)\n\ndt &lt;- readLines(\"input.txt\")\n\ncoords &lt;- dt[grepl(\"[0-9]{1,4},[0-9]{1,4}\", dt)]\ncoords &lt;- data.frame(str_split(coords, \",\", simplify = TRUE))\ncoords &lt;- data.frame(sapply(coords, as.numeric))\ncoords &lt;- coords + 1\n\nfolds &lt;- str_remove_all(dt[grepl(\"fold along\", dt)], \"fold along \")\nfolds &lt;- data.frame(str_split(folds, \"=\", simplify = TRUE))\nfolds$X2 &lt;- as.numeric(folds$X2)\n\npaper &lt;- matrix(data = FALSE,\n                nrow = (max(folds$X2[folds$X1 == \"y\"]) * 2) + 1,\n                ncol = (max(folds$X2[folds$X1 == \"x\"]) * 2) + 1)\nfor(r in 1:nrow(coords)) { paper[coords$X2[r], coords$X1[r]] &lt;- TRUE }"
+  },
+  {
+    "objectID": "2021/13/2021-13.html#part-1",
+    "href": "2021/13/2021-13.html#part-1",
+    "title": "Transparent Origami",
+    "section": "Part 1",
+    "text": "Part 1\n\nfold &lt;- function(dir, n, paper) {\n  if (dir == \"x\") {\n    paper1 &lt;- paper[,1:(n)]\n    paper2 &lt;- paper[,(n+2):ncol(paper)]\n    paper2 &lt;- t(apply(paper2, 1, rev))\n  } else if (dir == \"y\") {\n    paper1 &lt;- paper[1:(n),]\n    paper2 &lt;- paper[(n+2):nrow(paper), ]\n    paper2 &lt;- apply(paper2, 2, rev)\n  }\n\n  return(ifelse(paper1 | paper2, TRUE, FALSE))\n}\n\nfolded &lt;- fold(folds$X1[1], folds$X2[1], paper)\nlength(which(folded))\n\n[1] 684"
+  },
+  {
+    "objectID": "2021/13/2021-13.html#part-2",
+    "href": "2021/13/2021-13.html#part-2",
+    "title": "Transparent Origami",
+    "section": "Part 2",
+    "text": "Part 2\n\nfold &lt;- function(dir, n, paper) {\n  if (dir == \"x\") {\n    paper1 &lt;- paper[,1:(n)]\n    paper2 &lt;- paper[,(n+2):ncol(paper)]\n    paper2 &lt;- t(apply(paper2, 1, rev))\n  } else if (dir == \"y\") {\n    paper1 &lt;- paper[1:(n),]\n    paper2 &lt;- paper[(n+2):nrow(paper), ]\n    paper2 &lt;- apply(paper2, 2, rev)\n  }\n  \n  return(ifelse(paper1 | paper2, TRUE, FALSE))\n}\n\nfor(i in 1:nrow(folds)) {\n  paper &lt;- fold(folds$X1[i], folds$X2[i], paper)\n  \n  coordX &lt;- c()\n  coordY &lt;- c()\n  for(r in 1:nrow(paper)) {\n    for(c in 1:ncol(paper)) {\n      if(paper[r,c]) {\n        coordX &lt;- append(coordX, r)\n        coordY &lt;- append(coordY, c)\n      }\n    }\n  }\n  \n  points &lt;- data.frame(cbind(coordX, coordY)) %&gt;%\n    ggplot() +\n    geom_point(aes(x = coordY, y = -coordX)) +\n    xlim(0, max(c(coordX, coordY))) +\n    ylim(-max(c(coordX, coordY)), 0)\n  if(i == nrow(folds))\n    print(points)\n}"
+  },
+  {
+    "objectID": "2021/09/2021-09.html",
+    "href": "2021/09/2021-09.html",
+    "title": "Smoke Basin",
+    "section": "",
+    "text": "library(stringr)\nlibrary(tidyverse)\nlibrary(data.table)\nlibrary(dbscan)\nlibrary(factoextra)\n\ndt &lt;- fread(\"input.txt\", header = FALSE, colClasses = \"character\")\ndt &lt;- data.frame(str_split(dt$V1, \"\", simplify = TRUE))\ndtPadTop &lt;- dt[1,]\ndtPadTop[!is.na(dtPadTop)] &lt;- 10\ndt &lt;- rbind(rbind(dtPadTop, dt), dtPadTop)\ndtPadSides &lt;- dt[,1]\ndtPadSides[!is.na(dtPadSides)] &lt;- 10\ndt &lt;- cbind(cbind(dtPadSides, dt), dtPadSides)\ndt &lt;- data.frame(apply(dt, 2, as.numeric))"
+  },
+  {
+    "objectID": "2021/09/2021-09.html#part-1",
+    "href": "2021/09/2021-09.html#part-1",
+    "title": "Smoke Basin",
+    "section": "Part 1",
+    "text": "Part 1\n\ndt2 &lt;- dt\n\ncoordX &lt;- c()\ncoordY &lt;- c()\nrLow &lt;- c()\nfor(r in 2:(nrow(dt2) - 1)) {\n  for(c in 2:(ncol(dt2) - 1)) {\n    if(dt2[r,c] == min(dt[(r-1):(r+1),(c-1):(c+1)])) {\n      rLow &lt;- append(rLow, dt2[r,c])\n      coordX &lt;- append(coordX, c)\n      coordY &lt;- append(coordY, r)\n    }\n  }\n}\n\ns &lt;- 0\nfor(n in 1:length(rLow)) {\n  s &lt;- s + (rLow[n] + 1)\n}\ns\n\n[1] 575"
+  },
+  {
+    "objectID": "2021/09/2021-09.html#part-2",
+    "href": "2021/09/2021-09.html#part-2",
+    "title": "Smoke Basin",
+    "section": "Part 2",
+    "text": "Part 2\n\ndt2 &lt;- dt\ndt2[dt2 == 9 | dt2 == 10] &lt;- NA\n\ncoordX &lt;- c()\ncoordY &lt;- c()\nrLow &lt;- c()\nfor(r in 2:(nrow(dt2) - 1)) {\n  for(c in 2:(ncol(dt2) - 1)) {\n    if(!is.na(dt2[r,c])) {\n      rLow &lt;- append(rLow, dt2[r,c])\n      coordX &lt;- append(coordX, c)\n      coordY &lt;- append(coordY, r)\n    }\n  }\n}\n\ndt3 &lt;- data.frame(\"x\" = coordX, \"y\" = coordY, \"d\" = rLow)\ndt3 &lt;- dt3[dt3$d &lt;= 8,]\ndb &lt;- dbscan(dt3[,1:2], eps = 1, minPts = 0)\ndt3$cluster &lt;- db$cluster\ndt &lt;- dt3 %&gt;%\n  group_by(cluster) %&gt;%\n  count() %&gt;%\n  filter(cluster != 0) %&gt;%\n  arrange(desc(n)) %&gt;%\n  head(3)\nprod(dt$n)\n\n[1] 1019700\n\ndt3$cluster &lt;- ifelse(dt3$cluster %in% dt$cluster, dt3$cluster, 0)\ndt3 %&gt;%\n  mutate(cluster = as.factor(cluster)) %&gt;%\n  ggplot() +\n  geom_point(aes(x = x, y = y, color = cluster))\n\n\n\n\n\n\nggsave(\"cluster.png\")\n\nSaving 7 x 5 in image"
+  },
+  {
+    "objectID": "2021/04/2021-04.html",
+    "href": "2021/04/2021-04.html",
+    "title": "Giant Squid",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringr)"
+  },
+  {
+    "objectID": "2021/04/2021-04.html#part-1",
+    "href": "2021/04/2021-04.html#part-1",
+    "title": "Giant Squid",
+    "section": "Part 1",
+    "text": "Part 1\n\n# part 1\ndt &lt;- data.frame(fread(\"input2.txt\"))\ncall &lt;- c(84,28,29,75,58,71,26,6,73,74,41,39,87,37,16,79,55,60,62,80,64,95,46,15,5,47,2,35,32,78,89,90,96,33,4,69,42,30,54,85,65,83,44,63,20,17,66,81,67,77,36,68,82,93,10,25,9,34,24,72,91,88,11,38,3,45,14,56,22,61,97,27,12,48,18,1,31,98,86,19,99,92,8,43,52,23,21,0,7,50,57,70,49,13,51,40,76,94,53,59)\nbingo &lt;- FALSE\n\nfor(i in 1:length(call)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for(R in seq(1, nrow(dt), 5)) {\n    for(r in R:(R+4)) {\n      if(sum(is.na(dt[r,])) == 5) {\n        bingo &lt;- TRUE\n        break\n      }\n    }\n    for(c in 1:5) {\n      if(sum(is.na(dt[R:(R+4),c])) == 5) {\n        bingo &lt;- TRUE\n        break\n      }\n    }\n    if(bingo)\n      break\n  }\n  if(bingo)\n    break\n}\nsum(dt[R:(R+4),], na.rm = TRUE) * call[i]\n\n[1] 29440"
+  },
+  {
+    "objectID": "2021/04/2021-04.html#part-2",
+    "href": "2021/04/2021-04.html#part-2",
+    "title": "Giant Squid",
+    "section": "Part 2",
+    "text": "Part 2\n\n# part 2\ndt &lt;- data.frame(fread(\"input2.txt\"))\ncall &lt;- c(84,28,29,75,58,71,26,6,73,74,41,39,87,37,16,79,55,60,62,80,64,95,46,15,5,47,2,35,32,78,89,90,96,33,4,69,42,30,54,85,65,83,44,63,20,17,66,81,67,77,36,68,82,93,10,25,9,34,24,72,91,88,11,38,3,45,14,56,22,61,97,27,12,48,18,1,31,98,86,19,99,92,8,43,52,23,21,0,7,50,57,70,49,13,51,40,76,94,53,59)\nbingo &lt;- 0\nbingoTF &lt;- FALSE\nboards &lt;- nrow(dt) / 5\n\nfor(i in 1:length(call)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for (R in seq(1, nrow(dt), 5)) {\n    if (sum(is.na(dt[R:(R + 4), 1:5])) != 25) {\n      for (r in R:(R + 4)) {\n        if (sum(is.na(dt[r, ])) == 5) {\n          dt[r, ] &lt;- NA\n          bingo &lt;- append(bingo, i)\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      for (c in 1:5) {\n        if (sum(is.na(dt[R:(R + 4), c])) == 5) {\n          dt[R:(R + 4), c] &lt;- NA\n          bingo &lt;- append(bingo, i)\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      \n      if (bingoTF) {\n        dt[R:(R + 4),] &lt;- NA\n        bingo &lt;- append(bingo, i)\n        bingoTF &lt;- FALSE\n      }\n    }\n  }\n}\n\ndt &lt;- data.frame(fread(\"input2.txt\"))\nbingoTF &lt;- FALSE\n\nfor(i in 1:(bingo[length(bingo)]-1)) {\n  dt$V1[dt$V1 == call[i]] &lt;- NA\n  dt$V2[dt$V2 == call[i]] &lt;- NA\n  dt$V3[dt$V3 == call[i]] &lt;- NA\n  dt$V4[dt$V4 == call[i]] &lt;- NA\n  dt$V5[dt$V5 == call[i]] &lt;- NA\n  \n  for (R in seq(1, nrow(dt), 5)) {\n    if (sum(is.na(dt[R:(R + 4), 1:5])) != 25) {\n      for (r in R:(R + 4)) {\n        if (sum(is.na(dt[r, ])) == 5) {\n          dt[r, ] &lt;- NA\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      for (c in 1:5) {\n        if (sum(is.na(dt[R:(R + 4), c])) == 5) {\n          dt[R:(R + 4), c] &lt;- NA\n          bingoTF &lt;- TRUE\n          break\n        }\n      }\n      \n      if (bingoTF) {\n        dt[R:(R + 4),] &lt;- NA\n        bingoTF &lt;- FALSE\n      }\n    }\n  }\n}\n\ndt &lt;- tail(dt[rowSums(dt, na.rm = TRUE) != 0,], 5)\ni &lt;- i + 1\ndt$V1[dt$V1 == call[i]] &lt;- NA\ndt$V2[dt$V2 == call[i]] &lt;- NA\ndt$V3[dt$V3 == call[i]] &lt;- NA\ndt$V4[dt$V4 == call[i]] &lt;- NA\ndt$V5[dt$V5 == call[i]] &lt;- NA\nsum(dt, na.rm = TRUE) * call[i]\n\n[1] 13884"
+  },
+  {
+    "objectID": "2021/05/2021-05.html",
+    "href": "2021/05/2021-05.html",
+    "title": "Hydrothermal Venture",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringr)"
+  },
+  {
+    "objectID": "2021/05/2021-05.html#part-1",
+    "href": "2021/05/2021-05.html#part-1",
+    "title": "Hydrothermal Venture",
+    "section": "Part 1",
+    "text": "Part 1\n\n# part 1\ndt &lt;- data.frame(fread(\"input.txt\"))\ndt &lt;- data.table(\"x1\" = dt[, \"V1\"] + 1,\n                 \"y1\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,1]) + 1,\n                 \"x2\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,2]) + 1,\n                 \"y2\" = dt[, \"V3\"] + 1)[x1 == x2 | y1 == y2,]\nmx &lt;- data.frame(matrix(data = 0, nrow = max(dt), ncol = max(dt)))\n\nfor(r in 1:nrow(dt)) {\n  mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] &lt;- \n    mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] + 1\n}\n\nlength(mx[mx &gt; 1])\n\n[1] 4728"
+  },
+  {
+    "objectID": "2021/05/2021-05.html#part-2",
+    "href": "2021/05/2021-05.html#part-2",
+    "title": "Hydrothermal Venture",
+    "section": "Part 2",
+    "text": "Part 2\n\n# part 2\ndt &lt;- data.frame(fread(\"input.txt\"))\ndt &lt;- data.table(\"x1\" = dt[, \"V1\"] + 1,\n                 \"y1\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,1]) + 1,\n                 \"x2\" = as.numeric(str_split(dt$V2, \" -&gt; \", \n                                             simplify = TRUE)[,2]) + 1,\n                 \"y2\" = dt[, \"V3\"] + 1) %&gt;%\n  .[, at :=  (x1 == y2 & x2 == y1) |\n             (x1 == y1 & x2 == y2) | \n             (abs(x2 - x1) == abs(y2 - y1))] \nmx &lt;- matrix(data = 0, nrow = max(dt), ncol = max(dt))\n\nfor(r in 1:nrow(dt)) {\n  ifelse(dt$at[r],\n    diag(mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]]) &lt;- \n      diag(mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]]) + 1,\n    mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] &lt;- \n      mx[dt$x1[r]:dt$x2[r], dt$y1[r]:dt$y2[r]] + 1)\n}\n\nlength(mx[mx &gt; 1])\n\n[1] 17717"
+  },
+  {
+    "objectID": "2021/10/2021-10.html",
+    "href": "2021/10/2021-10.html",
+    "title": "Syntax Scoring",
+    "section": "",
+    "text": "library(tidyverse)\n\ndt &lt;- data.table::fread(\"input.txt\", header = FALSE, colClasses = \"character\")"
+  },
+  {
+    "objectID": "2021/10/2021-10.html#part-1",
+    "href": "2021/10/2021-10.html#part-1",
+    "title": "Syntax Scoring",
+    "section": "Part 1",
+    "text": "Part 1\n\ndt2 &lt;- dt\n\nmonkeyBall &lt;- function(x, n) {\n  x &lt;- str_replace_all(x, \"\\\\(\\\\)|\\\\[\\\\]|\\\\{\\\\}|\\\\&lt;\\\\&gt;\", \"\")\n  if(nchar(x) == n) {\n    t &lt;- as.character(str_split(str_replace_all(x, \"[\\\\(\\\\[\\\\{\\\\&lt;]\", \"\"),\n                   \"\",\n                   simplify = TRUE)[1,])\n    t &lt;- t[1]\n    return(t)\n  }\n  return(monkeyBall(x, nchar(x)))\n}\n\nt &lt;- c()\nfor(r in 1:nrow(dt2)) {\n  x &lt;- dt2[r,1]\n  n &lt;- nchar(x)\n  t &lt;- append(t, monkeyBall(x, n))\n}\nt &lt;- table(t)\nif (is.na(t[\")\"]))\n  t[\")\"] &lt;- 0\nif (is.na(t[\"]\"]))\n  t[\"]\"] &lt;- 0\nif (is.na(t[\"}\"]))\n  t[\"}\"] &lt;- 0\nif (is.na(t[\"&gt;\"]))\n  t[\"&gt;\"] &lt;- 0\n(3 * t[\")\"]) + (57 * t[\"]\"]) + (1197 * t[\"}\"]) + (25137 * t[\"&gt;\"])\n\n     ) \n311949"
+  },
+  {
+    "objectID": "2021/10/2021-10.html#part-2",
+    "href": "2021/10/2021-10.html#part-2",
+    "title": "Syntax Scoring",
+    "section": "Part 2",
+    "text": "Part 2\n\ndt2 &lt;- dt\n\nmonkeyBall &lt;- function(x, n) {\n  x &lt;- str_replace_all(x, \"\\\\(\\\\)|\\\\[\\\\]|\\\\{\\\\}|\\\\&lt;\\\\&gt;\", \"\")\n  if(nchar(x) == n) {\n    if(!grepl(\"\\\\)|\\\\]|\\\\}|\\\\&gt;\", x, perl = TRUE))\n      return(x)\n    return(\"\")\n  }\n  return(monkeyBall(x, nchar(x)))\n}\n\nt &lt;- c()\nfor(r in 1:nrow(dt2)) {\n  x &lt;- dt2[r,1]\n  n &lt;- nchar(x)\n  t &lt;- append(t, monkeyBall(x, n))\n}\nt &lt;- t[nchar(t) &gt; 0]\ns &lt;- c()\nfor(i in t) {\n  miniS &lt;- 0\n  miniT &lt;- rev(str_split(i, \"\", simplify = TRUE)[1,])\n  for(l in miniT) {\n    miniS &lt;- (5 * miniS) + case_when(l == \"(\" ~ 1,\n                                     l == \"[\" ~ 2,\n                                     l == \"{\" ~ 3,\n                                     l == \"&lt;\" ~ 4)\n  }\n  s &lt;- append(s, miniS)\n}\ns &lt;- s[!is.na(s)]\nmedian(s)\n\n[1] 3042730309"
+  },
+  {
+    "objectID": "2021/14/2021-14.html",
+    "href": "2021/14/2021-14.html",
+    "title": "Extended Polymerization",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(stringr)\nlibrary(data.table)\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- \n  data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))"
+  },
+  {
+    "objectID": "2021/14/2021-14.html#part-1",
+    "href": "2021/14/2021-14.html#part-1",
+    "title": "Extended Polymerization",
+    "section": "Part 1",
+    "text": "Part 1\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))\n\nfor(d in 1:10) {\n  pos &lt;- data.frame(\"let\" = NA, \"pos\" = NA)\n  for (i in 1:(length(polymer) - 1)) {\n    pos &lt;- rbind(pos, data.frame(\"let\" =\n                                   pairs$X2[pairs$X1 == paste0(polymer[i:(i + 1)],\n                                                               collapse = \"\")],\n                                 \"pos\" = i))\n  }\n  pos &lt;- pos[-1, ]\n  \n  for (r in 1:nrow(pos)) {\n    polymer &lt;-\n      R.utils::insert(x = polymer,\n                      values = pos$let[r],\n                      ats = r + pos$pos[r])\n  }\n  # print((table(polymer)))\n}\nt &lt;- sort(table(polymer), decreasing = TRUE)\nt[1] - rev(t)[1]\n\n   S \n3230"
+  },
+  {
+    "objectID": "2021/14/2021-14.html#part-2",
+    "href": "2021/14/2021-14.html#part-2",
+    "title": "Extended Polymerization",
+    "section": "Part 2",
+    "text": "Part 2\n\ndt &lt;- readLines(\"input.txt\")\npolymer &lt;- dt[!grepl(\" -&gt; \", dt)][1]\npolymer &lt;- str_split(polymer, \"\", simplify = TRUE)[1,]\npairs &lt;- \n  data.frame(str_split(dt[grepl(\" -&gt; \", dt)], \" -&gt; \", simplify = TRUE))\n\ndt &lt;-\n  data.frame(\"x\" = polymer[-length(polymer)], \"y\" = polymer[-1]) %&gt;%\n  mutate(\"z\" = paste0(x, y, sep = \"\")) %&gt;%\n  select(\"z\") %&gt;%\n  group_by(z) %&gt;%\n  count()\n  \ncounts &lt;- unique(unlist(strsplit(pairs$X1, \"\")))\ncounts &lt;- \n  rep(0, length(counts)) %&gt;%\n  `names&lt;-`(sort(unique(counts))) %&gt;%\n  data.frame() %&gt;%\n  rownames_to_column(var = \"value\") %&gt;%\n  `colnames&lt;-`(c(\"value\", \"n\")) %&gt;%\n  rbind(table(polymer) |&gt; data.frame() |&gt; `colnames&lt;-`(c(\"value\", \"n\"))) %&gt;%\n  group_by(value) |&gt;\n    summarise(n = sum(n)) |&gt;\n    ungroup()\n\nbuild_poly &lt;- function(dt, counts, i = 1) {\n  if (i == 40 + 1) { return(counts) }\n  dt &lt;- dt %&gt;%\n    right_join(pairs, by = c(\"z\" = \"X1\")) %&gt;%\n    filter(!is.na(n))\n  \n  counts &lt;-\n    dt %&gt;%\n    group_by(X2) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    `colnames&lt;-`(c(\"value\", \"n\")) %&gt;%\n    rbind(counts) %&gt;%\n    group_by(value) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    filter(!is.na(n))\n  \n  dt &lt;- dt %&gt;%\n    separate(\"z\", into = c(\"x\", \"y\"), sep = 1) %&gt;%\n    mutate(x = paste(x, X2, sep = \"\"),\n           y = paste(X2, y, sep = \"\")) %&gt;%\n    select(-X2) %&gt;%\n    pivot_longer(cols = c(x, y)) %&gt;%\n    select(-name) %&gt;%\n    group_by(value) %&gt;%\n      summarise(n = sum(n)) %&gt;%\n    ungroup() %&gt;%\n    rename(\"z\" = value)\n  \n  build_poly(dt, counts, i + 1)\n}\n\noptions(digits = 20)\n\ntab &lt;- \n  build_poly(dt, counts) |&gt;\n  deframe() |&gt;\n  sort()\n\ntab[length(tab)] - tab[1]\n\n            S \n3542388214529"
+  },
+  {
+    "objectID": "2020/02/2020-02.html",
+    "href": "2020/02/2020-02.html",
+    "title": "Password Philosophy",
+    "section": "",
+    "text": "library(tidyverse)\n\ndf &lt;- read.csv(\"input.csv\")\nhead(df)\n\n  min max letter             password\n1   1  14      b  bbbbbbbbbbbbbbbbbbb\n2   3  14      v      vvpvvvmvvvvvvvv\n3   2   5      m              mfvxmmm\n4  15  20      z zdzzzrjzzzdpzzdzzzzz\n5   6   8      g           tggjggggrg\n6   2   3      l                nlllw"
+  },
+  {
+    "objectID": "2020/02/2020-02.html#part-1",
+    "href": "2020/02/2020-02.html#part-1",
+    "title": "Password Philosophy",
+    "section": "Part 1",
+    "text": "Part 1\n\ncount &lt;- 0\n\nfor(i in 1:nrow(df)) {\n  if(str_count(df$password[i], as.character(df$letter[i])) &gt;= df$min[i] & \n     str_count(df$password[i], as.character(df$letter[i])) &lt;= df$max[i])\n    count &lt;- count + 1\n}\n\ncount\n\n[1] 548"
+  },
+  {
+    "objectID": "2020/02/2020-02.html#part-2",
+    "href": "2020/02/2020-02.html#part-2",
+    "title": "Password Philosophy",
+    "section": "Part 2",
+    "text": "Part 2\n\ncount &lt;- 0\n\nfor(i in 1:nrow(df)) {\n  sub &lt;- paste(substr(df$password[i], df$min[i], df$min[i]), \n               substr(df$password[i], df$max[i], df$max[i]))\n  if(str_count(sub, as.character(df$letter[i])) == 1)\n    count &lt;- count + 1\n}\n\ncount\n\n[1] 502"
+  },
+  {
+    "objectID": "2020/08/2020-08.html",
+    "href": "2020/08/2020-08.html",
+    "title": "Handheld Halting",
+    "section": "",
+    "text": "masterDF &lt;- read.csv(\"input.csv\")"
+  },
+  {
+    "objectID": "2020/08/2020-08.html#part-1",
+    "href": "2020/08/2020-08.html#part-1",
+    "title": "Handheld Halting",
+    "section": "Part 1",
+    "text": "Part 1\n\ndf &lt;- masterDF\ndf$ipa &lt;- NA\ndf$ipa[1] &lt;- 0\nacc &lt;- 0\nr &lt;- 1\nflag &lt;- TRUE\n\nwhile(flag == TRUE) {\n  if(as.character(df$ope[r]) == \"acc\" & r &lt;= 626 & r &gt;= 1) {\n    acc &lt;- acc + df$arg[r]\n    flag &lt;- is.na(df$ipa[r + 1])\n    df$ipa[r + 1] &lt;- r\n    r &lt;- r + 1\n    }\n  else if(as.character(df$ope[r]) == \"jmp\" & r + df$arg[r] &lt;= 626 & r + df$arg[r] &gt;= 1) {\n    flag &lt;- is.na(df$ipa[r + df$arg[r]])\n    df$ipa[r + df$arg[r]] &lt;- r\n    r &lt;- r + df$arg[r]\n    }\n  else if(as.character(df$ope[r]) == \"nop\" & r &lt;= 626 & r &gt;= 1) {\n    flag &lt;- is.na(df$ipa[r + 1])\n    df$ipa[r + 1] &lt;- r\n    r &lt;- r + 1\n    }\n}\n\nacc\n\n[1] 1317"
+  },
+  {
+    "objectID": "2020/08/2020-08.html#part-2",
+    "href": "2020/08/2020-08.html#part-2",
+    "title": "Handheld Halting",
+    "section": "Part 2",
+    "text": "Part 2\n\nfor(i in 1:626) {\n  df &lt;- masterDF\n  \n  df$ipa &lt;- NA\n  df$ipa[1] &lt;- 0\n  \n  acc &lt;- 0\n  r &lt;- 1\n  \n  flag &lt;- TRUE\n  breakFlag &lt;- FALSE\n  \n  if(as.character(df$ope[i]) == \"nop\")\n    df$ope[i] &lt;- \"jmp\"\n  else if(as.character(df$ope[i]) == \"jmp\")\n    df$ope[i] &lt;- \"nop\"\n  \n  if(as.character(df$ope[i]) != \"acc\") {\n    while(flag) {\n      if(as.character(df$ope[r]) == \"acc\" & r &lt;= 626 & r &gt;= 1) {\n        acc &lt;- acc + df$arg[r]\n        flag &lt;- is.na(df$ipa[r + 1])\n        df$ipa[r + 1] &lt;- r\n        r &lt;- r + 1\n        }\n      else if(as.character(df$ope[r]) == \"jmp\" & r + df$arg[r] &lt;= 626 & r + df$arg[r] &gt;= 1) {\n        flag &lt;- is.na(df$ipa[r + df$arg[r]])\n        df$ipa[r + df$arg[r]] &lt;- r\n        r &lt;- r + df$arg[r]\n        }\n      else if(as.character(df$ope[r]) == \"nop\" & r &lt;= 626 & r &gt;= 1) {\n        flag &lt;- is.na(df$ipa[r + 1])\n        df$ipa[r + 1] &lt;- r\n        r &lt;- r + 1\n      }\n    \n      if(r == 626) {\n        breakFlag &lt;- TRUE\n        break\n        }\n    }\n  }\n  if(breakFlag)\n    break\n}\n\nacc\n\n[1] 1033"
+  },
+  {
+    "objectID": "2019/01/2019-01.html",
+    "href": "2019/01/2019-01.html",
+    "title": "The Tyranny of the Rocket Equation",
+    "section": "",
+    "text": "dt &lt;- as.numeric(readLines(\"input.txt\"))"
+  },
+  {
+    "objectID": "2019/01/2019-01.html#part-1",
+    "href": "2019/01/2019-01.html#part-1",
+    "title": "The Tyranny of the Rocket Equation",
+    "section": "Part 1",
+    "text": "Part 1\n\nsum(floor(dt / 3) - 2)\n\n[1] 3512133"
+  },
+  {
+    "objectID": "2019/01/2019-01.html#part-2",
+    "href": "2019/01/2019-01.html#part-2",
+    "title": "The Tyranny of the Rocket Equation",
+    "section": "Part 2",
+    "text": "Part 2\n\nx &lt;- 1\ntotal &lt;- 0\nsapply(dt, function(x) {\n  total &lt;- 0\n  val &lt;- x\n  while (floor(val / 3) - 2 &gt;= 0) {\n    val &lt;- floor(val / 3) - 2\n    total &lt;- total + val\n  }\n  return(total)\n}) |&gt;\n  sum()\n\n[1] 5265294"
+  },
+  {
+    "objectID": "2018/02/2018-02.html",
+    "href": "2018/02/2018-02.html",
+    "title": "Inventory Management System",
+    "section": "",
+    "text": "library(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\nhead(dt)\n\n                           V1\n                       &lt;char&gt;\n1: jplenqtlagxhivmwmscfukzodp\n2: jbrehqtlagxhivmeyscfuvzodp\n3: jbreaqtlagxzivmwysofukzodp\n4: jxrgnqtlagxhivmwyscfukwodp\n5: jbrenqtwagjhivmwysxfukzodp\n6: jbrenqplagxhivmwyscfuazoip"
+  },
+  {
+    "objectID": "2018/02/2018-02.html#part-1",
+    "href": "2018/02/2018-02.html#part-1",
+    "title": "Inventory Management System",
+    "section": "Part 1",
+    "text": "Part 1\n\nsapply(strsplit(dt$V1, \"\"), function(x) {\n  x &lt;- table(x)\n  x &lt;- unique(x[x %in% 2:3])\n}) |&gt;\n  unlist() |&gt;\n  unname() |&gt;\n  table() |&gt;\n  prod()\n\n[1] 8118"
+  },
+  {
+    "objectID": "2018/02/2018-02.html#part-2",
+    "href": "2018/02/2018-02.html#part-2",
+    "title": "Inventory Management System",
+    "section": "Part 2",
+    "text": "Part 2\n\nmat &lt;- adist(dt$V1)\nmat &lt;- as.character(expand.grid(dt$V1, dt$V1)[which(mat == 1),][,1])\nmat &lt;- strsplit(mat, \"\")\npaste0(mat[[1]][mat[[1]] == mat[[2]]], collapse = \"\")\n\n[1] \"jbbenqtlaxhivmwyscjukztdp\""
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Welcome!",
+    "section": "",
+    "text": "Welcome to my Advent of Code blog book! All of my solutions are in R with varying degrees of complexity and documentation and written 100% by me, a regular human being (with only some artificial parts installed (in my mouth and shoulders))."
+  },
+  {
+    "objectID": "index.html#star-chart",
+    "href": "index.html#star-chart",
+    "title": "Welcome!",
+    "section": "Star Chart",
+    "text": "Star Chart"
+  },
+  {
+    "objectID": "index.html#my-favorite-solutions",
+    "href": "index.html#my-favorite-solutions",
+    "title": "Welcome!",
+    "section": "My Favorite Solutions",
+    "text": "My Favorite Solutions\n\n\n2016-12 and 2017-08: I created a small assembly style computer that solves the problems for me given a set of registers and instructions.\n\n2021-09: I used the dbscan clustering method to solve a path finding issue.\n\n2022-04: While not my fastest part 1, part 2 took me just 38 seconds!\n\n2022-11: I used S3 Classes and function factories for the first time, and got just a little bit better at recursion.\n\n2025-09: I used geos to make polygons and check for overlap rather than trying to figure it all out myself."
+  },
+  {
+    "objectID": "index.html#all-of-my-solutions",
+    "href": "index.html#all-of-my-solutions",
+    "title": "Welcome!",
+    "section": "All of My Solutions",
+    "text": "All of My Solutions\n\n\n   \n     \n     Order By\nDefault\n\n          Date - Oldest\n        \n\n          Date - Newest\n        \n\n    \n      \n      \n\n\n\n\n\nDate\n\n\nTitle\n\n\n\n\n\n2026-02\n\n\nFulminating Farmland\n\n\n\n\n2026-01\n\n\nDusty Shed\n\n\n\n\n2025-09\n\n\nMovie Theater\n\n\n\n\n2025-06\n\n\nTrash Compactor\n\n\n\n\n2025-05\n\n\nCafeteria\n\n\n\n\n2025-04\n\n\nPrinting Department\n\n\n\n\n2025-03\n\n\nLobby\n\n\n\n\n2025-02\n\n\nGift Shop\n\n\n\n\n2025-01\n\n\nSecret Entrance\n\n\n\n\n2024-14\n\n\nRestroom Redoubt\n\n\n\n\n2024-13\n\n\nClaw Contraption\n\n\n\n\n2024-07\n\n\nBridge Repair\n\n\n\n\n2024-06\n\n\nGuard Gallivant\n\n\n\n\n2024-05\n\n\nPrint Queue\n\n\n\n\n2024-04\n\n\nCeres Search\n\n\n\n\n2024-03\n\n\nMull It Over\n\n\n\n\n2024-02\n\n\nRed-Nosed Reports\n\n\n\n\n2024-01\n\n\nHistorian Hysteria\n\n\n\n\n2023-13\n\n\nPoint of Incidence\n\n\n\n\n2023-08\n\n\nHaunted Wasteland\n\n\n\n\n2023-07\n\n\nCamel Cards\n\n\n\n\n2023-04\n\n\nScratchcards\n\n\n\n\n2023-03\n\n\nGear Ratios\n\n\n\n\n2023-02\n\n\nCube Conundrum\n\n\n\n\n2023-01\n\n\nTrebuchet?!\n\n\n\n\n2022-21\n\n\nMonkey Math\n\n\n\n\n2022-20\n\n\nGrove Positioning System\n\n\n\n\n2022-14\n\n\nRegolith Reservoir\n\n\n\n\n2022-11\n\n\nMonkey in the Middle\n\n\n\n\n2022-10\n\n\nCathode-Ray Tube\n\n\n\n\n2022-08\n\n\nTreetop Tree House\n\n\n\n\n2022-07\n\n\nNo Space Left On Device\n\n\n\n\n2022-06\n\n\nTuning Trouble\n\n\n\n\n2022-05\n\n\nSupply Stacks\n\n\n\n\n2022-04\n\n\nCamp Cleanup\n\n\n\n\n2022-03\n\n\nRucksack Reorganization\n\n\n\n\n2022-02\n\n\nRock Paper Scissors\n\n\n\n\n2022-01\n\n\nCalorie Counting\n\n\n\n\n2021-14\n\n\nExtended Polymerization\n\n\n\n\n2021-13\n\n\nTransparent Origami\n\n\n\n\n2021-11\n\n\nDumbo Octopus\n\n\n\n\n2021-10\n\n\nSyntax Scoring\n\n\n\n\n2021-09\n\n\nSmoke Basin\n\n\n\n\n2021-08\n\n\nSeven Segment Search\n\n\n\n\n2021-07\n\n\nThe Treachery of Whales\n\n\n\n\n2021-06\n\n\nLanternfish\n\n\n\n\n2021-05\n\n\nHydrothermal Venture\n\n\n\n\n2021-04\n\n\nGiant Squid\n\n\n\n\n2021-03\n\n\nBinary Diagnostic\n\n\n\n\n2021-02\n\n\nDive!\n\n\n\n\n2021-01\n\n\nSonar Sweep\n\n\n\n\n2020-10\n\n\nAdapter Array\n\n\n\n\n2020-08\n\n\nHandheld Halting\n\n\n\n\n2020-07\n\n\nHandy Haversacks\n\n\n\n\n2020-06\n\n\nCustom Customs\n\n\n\n\n2020-05\n\n\nBinary Boarding\n\n\n\n\n2020-04\n\n\nPassport Processing\n\n\n\n\n2020-03\n\n\nToboggan Trajectory\n\n\n\n\n2020-02\n\n\nPassword Philosophy\n\n\n\n\n2020-01\n\n\nReport Repair\n\n\n\n\n2019-04\n\n\nSecure Container\n\n\n\n\n2019-03\n\n\nCrossed Wires\n\n\n\n\n2019-02\n\n\n1202 Program Alarm\n\n\n\n\n2019-01\n\n\nThe Tyranny of the Rocket Equation\n\n\n\n\n2018-06\n\n\nChronal Coordinates\n\n\n\n\n2018-05\n\n\nAlchemical Reduction\n\n\n\n\n2018-04\n\n\nRepose Record\n\n\n\n\n2018-03\n\n\nNo Matter How You Slice It\n\n\n\n\n2018-02\n\n\nInventory Management System\n\n\n\n\n2018-01\n\n\nChronal Calibration\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "2025/01/2025-01.html",
+    "href": "2025/01/2025-01.html",
+    "title": "Secret Entrance",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/01/2025-01.html#part-1",
+    "href": "2025/01/2025-01.html#part-1",
+    "title": "Secret Entrance",
+    "section": "Part 1",
+    "text": "Part 1\nI’m very proud of this one. I did it the fancy math way instead of trying to simulate an actual dial.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_replace_all('L', '-') |&gt;\n  stringr::str_replace_all('R', '') |&gt;\n  as.numeric() |&gt;\n  append(50, after = 0) |&gt;\n  cumsum() |&gt;\n  (\\(x) x %% 100)() |&gt;\n  table() |&gt;\n  _[['0']]\n\n[1] 1084"
+  },
+  {
+    "objectID": "2025/01/2025-01.html#part-2",
+    "href": "2025/01/2025-01.html#part-2",
+    "title": "Secret Entrance",
+    "section": "Part 2",
+    "text": "Part 2\nDisappointed in myself on this one. I tried a bunch of fancy stuff including simulating the dial by move, but the real easy solution was just to move the dial step by step and then apply the solution from above.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_replace_all('L', '-') |&gt;\n  stringr::str_replace_all('R', '') |&gt;\n  as.numeric() |&gt;\n  # append(50, after = 0) |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      sign() |&gt;\n      rep(abs(x))\n  }) |&gt;\n  unlist() |&gt;\n  append(50, after = 0) |&gt;\n  cumsum() |&gt;\n  (\\(x) x %% 100)() |&gt;\n  table() |&gt;\n  _[['0']]\n\n[1] 6475"
+  },
+  {
+    "objectID": "2025/03/2025-03.html",
+    "href": "2025/03/2025-03.html",
+    "title": "Lobby",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/03/2025-03.html#part-1",
+    "href": "2025/03/2025-03.html#part-1",
+    "title": "Lobby",
+    "section": "Part 1",
+    "text": "Part 1\nProud of this one. Just find the biggest number that isn’t the last number, then find the biggest number after the biggest number.\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('') |&gt;\n  purrr::map_int(\\(x) {\n    x &lt;- as.integer(x)\n    biggest &lt;- which.max(head(x, -1))\n    second_biggest &lt;- which.max(x[(biggest+1):length(x)]) + biggest\n    glue::glue('{x[biggest]}{x[second_biggest]}') |&gt;\n      as.integer()\n  }) |&gt;\n  sum()\n\n[1] 16812"
+  },
+  {
+    "objectID": "2025/03/2025-03.html#part-2",
+    "href": "2025/03/2025-03.html#part-2",
+    "title": "Lobby",
+    "section": "Part 2",
+    "text": "Part 2\nGetting the recursion right was a bit annoying. I had an off-by-one error in my which.max(). I do like these kinds of puzzles where the second part is doing the first part a more general way.\n\nfind_biggest &lt;- function(x, value = integer(), pos = 0) {\n  remaining &lt;- 12 - length(value)\n  if (remaining == 0) return(value)\n  biggest &lt;- which.max(x[(pos+1):(length(x)-remaining+1)]) + pos\n  value &lt;- c(value, x[biggest])\n  pos &lt;- biggest\n  find_biggest(x, value, pos)\n}\n\n'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split('') |&gt;\n  purrr::map_dbl(\\(x) {\n    x |&gt;\n      as.integer() |&gt;\n      find_biggest() |&gt;\n      paste0(collapse = '') |&gt;\n      as.numeric()\n  }) |&gt;\n  sum()\n\n[1] 166345822896410"
+  },
+  {
+    "objectID": "2025/05/2025-05.html",
+    "href": "2025/05/2025-05.html",
+    "title": "Cafeteria",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/05/2025-05.html#part-1",
+    "href": "2025/05/2025-05.html#part-1",
+    "title": "Cafeteria",
+    "section": "Part 1",
+    "text": "Part 1\nError: cannot allocate vector of size 3238080.8 Gb yeah okay. Just doing %in% would’ve been too easy. But my actual solution isn’t that much more complicated either. I’m not sure I’ve ever actually used dplyr::join_by() before.\n\ninput &lt;- readLines('input.txt')\n\nranges &lt;-\n  input[1:(which(input == '')-1)] |&gt;\n  purrr::map(\\(x) {\n    x |&gt;\n      stringr::str_split_1('-') |&gt;\n      as.numeric()\n  }) |&gt;\n  do.call(rbind, args = _) |&gt;\n  as.data.frame()\n\ninput[(which(input == '')+1):length(input)] |&gt;\n  as.numeric() |&gt;\n  tibble::tibble() |&gt;\n  setNames('values') |&gt;\n  dplyr::inner_join(\n    y = ranges,\n    by = dplyr::join_by(dplyr::between(x$values, y$V1, y$V2))\n  ) |&gt;\n  dplyr::pull(.data$values) |&gt;\n  unique() |&gt;\n  length()\n\n[1] 607"
+  },
+  {
+    "objectID": "2025/05/2025-05.html#part-2",
+    "href": "2025/05/2025-05.html#part-2",
+    "title": "Cafeteria",
+    "section": "Part 2",
+    "text": "Part 2\nI’m sure there’s a more efficient way. That said, initially I was starting back at row one every time a new range was found and that was taking forever. I realized I can just subtract one from my current index to account for the row I lost and there will always be something new until there isn’t.\n\ndownsize &lt;- function(ranges, i = 1) {\n  # browser()\n  if (i &gt; nrow(ranges)) return(ranges)\n  r &lt;- ranges[i,]\n  \n  new_ranges &lt;-\n    ranges[-i,] |&gt;\n    dplyr::filter(\n      (r$V1 &gt;= .data$V1 & r$V1 &lt;= .data$V2) | (r$V2 &gt;= .data$V1 & r$V1 &lt;= .data$V2)\n    ) |&gt;\n    purrr::pmap(\\(V1, V2) {\n      tibble::tibble(\n        'V1' = min(r$V1, V1),\n        'V2' = max(r$V2, V2)\n      )\n    }) |&gt;\n    purrr::list_rbind()\n  \n  if (nrow(new_ranges) == 0) {\n    downsize(ranges, i + 1) \n  } else {\n    ranges &lt;- ranges[-i,]\n    ranges |&gt;\n      dplyr::bind_rows(new_ranges) |&gt;\n      unique() |&gt;\n      downsize(i - 1)\n  }\n}\n\nranges |&gt;\n  downsize() |&gt;\n  dplyr::mutate(\n    'size' = .data$V2 - .data$V1 + 1\n  ) |&gt;\n  dplyr::pull(.data$size) |&gt;\n  sum()\n\n[1] 342433357244012"
+  },
+  {
+    "objectID": "2025/09/2025-09.html",
+    "href": "2025/09/2025-09.html",
+    "title": "Movie Theater",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2025/09/2025-09.html#part-1",
+    "href": "2025/09/2025-09.html#part-1",
+    "title": "Movie Theater",
+    "section": "Part 1",
+    "text": "Part 1\nOff by one errors and pesky zeroes.\n\npoints &lt;-\n  'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split(',') |&gt;\n  purrr::map(as.numeric)\n\npoints |&gt;\n  seq_along() |&gt;\n  utils::head(-1) |&gt;\n  purrr::map(\\(i) {\n    i:length(points) |&gt;\n      purrr::map_dbl(\\(j) {\n        if (i == j) return(0L)\n        width &lt;- abs(points[[i]][1] - points[[j]][1]) + 1\n        height &lt;- abs(points[[i]][2] - points[[j]][2]) + 1\n        if (width == 0) width &lt;- 1\n        if (height == 0) height &lt;- 1\n        (width * height)\n      })\n  }) |&gt;\n  unlist() |&gt;\n  max()\n\n[1] 4739623064"
+  },
+  {
+    "objectID": "2025/09/2025-09.html#part-2",
+    "href": "2025/09/2025-09.html#part-2",
+    "title": "Movie Theater",
+    "section": "Part 2",
+    "text": "Part 2\nVery pleased with this one. I had this whole convoluted solution actually plotting out the green tiles but then was like “how do I check if something is in a polygon?” and realized I do know how to do that. geos is great for stuff like this. It’s super fast and easy to work with unlike sf. Unfortunately geos::geos_area() didn’t work because these are points on a grid and not a lat/long. There’s probably a CRS I could’ve used but I didn’t.\n\npoints &lt;-\n  'input.txt' |&gt;\n  readLines() |&gt;\n  stringr::str_split(',') |&gt;\n  purrr::map(as.numeric)\n\npolygon_points &lt;-\n  points |&gt;\n  append(points[1]) |&gt;\n  do.call(rbind, args = _)\n\npolygon &lt;- \n  geos::geos_make_polygon(x = polygon_points[,1], y = polygon_points[,2])\n\nchosen_one &lt;-\n  expand.grid(\n    'i' = seq_along(points),\n    'j' = seq_along(points)\n  ) |&gt;\n  dplyr::filter(.data$j &gt; .data$i) |&gt;\n  dplyr::mutate(\n    'rectangle' = purrr::map2_vec(.data$i, .data$j, \\(i, j) {\n      geos::geos_create_rectangle(\n        points[[i]][1], points[[i]][2], \n        points[[j]][1], points[[j]][2]\n      )\n    }),\n    'covers' = geos::geos_contains(.env$polygon, .data$rectangle)\n  ) |&gt;\n  dplyr::filter(.data$covers) |&gt;\n  dplyr::mutate(\n    'area' = purrr::map2_dbl(.data$i, .data$j, \\(i, j) {\n      width &lt;- abs(points[[i]][1] - points[[j]][1]) + 1\n      height &lt;- abs(points[[i]][2] - points[[j]][2]) + 1\n      if (width == 0) width &lt;- 1\n      if (height == 0) height &lt;- 1\n      (width * height)\n    })\n  ) |&gt;\n  dplyr::filter(.data$area == max(.data$area))\nplot(c(polygon, chosen_one$rectangle))\n\n\n\n\n\n\nchosen_one$area\n\n[1] 1654141440"
+  },
+  {
+    "objectID": "2022/02/2022-02.html",
+    "href": "2022/02/2022-02.html",
+    "title": "Rock Paper Scissors",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\n# dt &lt;- readLines(\"input.txt\")\nThis isn’t so bad, just rock, paper, scissors."
+  },
+  {
+    "objectID": "2022/02/2022-02.html#part-1",
+    "href": "2022/02/2022-02.html#part-1",
+    "title": "Rock Paper Scissors",
+    "section": "Part 1",
+    "text": "Part 1\nI initially did V1 == V2 but that doesn’t work with ABC and XYZ, but a quick fix put me at 549 on the leaderboard so I’m really pleased.\n\ndt %&gt;%\n  mutate(\"my_score\" = case_when(\n    V2 == \"X\" ~ 1,\n    V2 == \"Y\" ~ 2,\n    V2 == \"Z\" ~ 3\n  )) %&gt;%\n  mutate(\"win_score\" = case_when(\n    (V1 == \"A\" & V2 == \"X\") | (V1 == \"B\" & V2 == \"Y\") | (V1 == \"C\" & V2 == \"Z\") ~ 3,\n    V1 == \"A\" & V2 == \"Y\" ~ 6,\n    V1 == \"A\" & V2 == \"Z\" ~ 0,\n    V1 == \"B\" & V2 == \"X\" ~ 0,\n    V1 == \"B\" & V2 == \"Z\" ~ 6,\n    V1 == \"C\" & V2 == \"X\" ~ 6,\n    V1 == \"C\" & V2 == \"Y\" ~ 0\n  )) %&gt;%\n  mutate(\"score\" = my_score + win_score) %&gt;%\n  pull(\"score\") %&gt;%\n  sum()\n\n[1] 14163"
+  },
+  {
+    "objectID": "2022/02/2022-02.html#part-2",
+    "href": "2022/02/2022-02.html#part-2",
+    "title": "Rock Paper Scissors",
+    "section": "Part 2",
+    "text": "Part 2\nI had this one pretty quick, just a bit of logic to get the play column right. Of course, I then had to remember to change all the right V2 references which took me a minute to figure out when I missed the second mutate.\n\ndt %&gt;%\n  mutate(\"play\" = case_when(\n    V2 == \"X\" & V1 == \"A\" ~ \"Z\",\n    V2 == \"X\" & V1 == \"B\" ~ \"X\",\n    V2 == \"X\" & V1 == \"C\" ~ \"Y\",\n    V2 == \"Y\" & V1 == \"A\" ~ \"X\",\n    V2 == \"Y\" & V1 == \"B\" ~ \"Y\",\n    V2 == \"Y\" & V1 == \"C\" ~ \"Z\",\n    V2 == \"Z\" & V1 == \"A\" ~ \"Y\",\n    V2 == \"Z\" & V1 == \"B\" ~ \"Z\",\n    V2 == \"Z\" & V1 == \"C\" ~ \"X\",\n  )) %&gt;%\n  mutate(\"my_score\" = case_when(\n    play == \"X\" ~ 1,\n    play == \"Y\" ~ 2,\n    play == \"Z\" ~ 3\n  )) %&gt;%\n  mutate(\"win_score\" = case_when(\n    (V1 == \"A\" & play == \"X\") | (V1 == \"B\" & play == \"Y\") | (V1 == \"C\" & play == \"Z\") ~ 3,\n    V1 == \"A\" & play == \"Y\" ~ 6,\n    V1 == \"A\" & play == \"Z\" ~ 0,\n    V1 == \"B\" & play == \"X\" ~ 0,\n    V1 == \"B\" & play == \"Z\" ~ 6,\n    V1 == \"C\" & play == \"X\" ~ 6,\n    V1 == \"C\" & play == \"Y\" ~ 0\n  )) %&gt;%\n  mutate(\"score\" = my_score + win_score) %&gt;%\n  pull(\"score\") %&gt;%\n  sum()\n\n[1] 12091"
+  },
+  {
+    "objectID": "2022/04/2022-04.html",
+    "href": "2022/04/2022-04.html",
+    "title": "Camp Cleanup",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\ndt &lt;- fread(\"input.txt\", header = FALSE)\nThis looks bad at first, but it’s not."
+  },
+  {
+    "objectID": "2022/04/2022-04.html#part-1",
+    "href": "2022/04/2022-04.html#part-1",
+    "title": "Camp Cleanup",
+    "section": "Part 1",
+    "text": "Part 1\nIt took me a minute to figure out how I wanted to work with the data ranges. I started with mutate then lapply then quickly switched to mapply. From there it wrote itself. I then second-guessed my answer and divided by two because I thought I was double reporting the ranges. I cost myself a minute :(\n\nmapply(\\(x, y) {\n  x &lt;- as.numeric(unlist(strsplit(x, \"-\")))\n  y &lt;- as.numeric(unlist(strsplit(y, \"-\")))\n  \n  all(x[1]:x[2] %in% y[1]:y[2]) | all(y[1]:y[2] %in% x[1]:x[2])\n}, dt$V1, dt$V2) |&gt;\n  unlist() |&gt;\n  table() %&gt;%\n  .[\"TRUE\"]\n\nTRUE \n 532"
+  },
+  {
+    "objectID": "2022/04/2022-04.html#part-2",
+    "href": "2022/04/2022-04.html#part-2",
+    "title": "Camp Cleanup",
+    "section": "Part 2",
+    "text": "Part 2\n38 seconds for part 2! I just had to change all to any.\n\nmapply(\\(x, y) {\n  x &lt;- as.numeric(unlist(strsplit(x, \"-\")))\n  y &lt;- as.numeric(unlist(strsplit(y, \"-\")))\n  \n  any(x[1]:x[2] %in% y[1]:y[2]) | any(y[1]:y[2] %in% x[1]:x[2])\n}, dt$V1, dt$V2) |&gt;\n  unlist() |&gt;\n  table() %&gt;%\n  .[\"TRUE\"]\n\nTRUE \n 854"
+  },
+  {
+    "objectID": "2021/08/2021-08.html",
+    "href": "2021/08/2021-08.html",
+    "title": "Seven Segment Search",
+    "section": "",
+    "text": "library(stringr)\nlibrary(tidyverse)\nlibrary(data.table)\n\ndt &lt;- data.table::fread(\"input.txt\", header = FALSE)"
+  },
+  {
+    "objectID": "2021/08/2021-08.html#part-1",
+    "href": "2021/08/2021-08.html#part-1",
+    "title": "Seven Segment Search",
+    "section": "Part 1",
+    "text": "Part 1\n\ndt2 &lt;- data.table(\"output\" = dt$V2)\ndt2 &lt;- as.character(unlist(strsplit(dt2$output, \" \")))\nlength(dt2[nchar(dt2) %in% c(2, 3, 4, 7)])\n\n[1] 392\n\n\n\nThis is how I laid out my positions"
+  },
+  {
+    "objectID": "2021/08/2021-08.html#part-2",
+    "href": "2021/08/2021-08.html#part-2",
+    "title": "Seven Segment Search",
+    "section": "Part 2",
+    "text": "Part 2\n\ndf &lt;- data.table::fread(\"input.txt\", header = FALSE)\ndt1 &lt;- data.table(\"input\" = df$V1)\ndt1 &lt;- data.table(str_split(dt1$input, \" \", simplify = TRUE))\ndt2 &lt;- data.table(\"output\" = df$V2)\ndt2 &lt;- data.table(str_split(dt2$output, \" \", simplify = TRUE))\ndf &lt;- cbind(dt1, dt2)\n\nsortV &lt;- function(x) {\n  sapply(lapply(strsplit(x, NULL), sort), paste, collapse=\"\")\n}\n\ngetNumber &lt;- function(x1) {\n  display &lt;- c(\"p1\" = \"\",\n               \"p2\" = \"\",\n               \"p3\" = \"\",\n               \"p4\" = \"\",\n               \"p5\" = \"\",\n               \"p6\" = \"\",\n               \"p7\" = \"\")\n  x &lt;- as.character(x1[1:10])\n  one &lt;- \"\"\n  four &lt;- \"\"\n  seven &lt;- \"\"\n  eight &lt;- \"\"\n  \n  for (i in 1:10) {\n    if (nchar(x[i]) == 2) one &lt;- x[i]\n    if (nchar(x[i]) == 3) seven &lt;- x[i]\n    if (nchar(x[i]) == 4) four &lt;- x[i]\n    if (nchar(x[i]) == 7) eight &lt;- x[i]\n  }\n  \n  # determine p1\n  display[\"p1\"] &lt;- str_split(seven, \"\", simplify = TRUE)[\n    !(str_split(seven, \"\", simplify = TRUE) %in% \n        str_split(one, \"\", simplify = TRUE))]\n  \n  # determine p57\n  p57 &lt;- paste0(seven, four, collapse = \"\")\n  p57 &lt;- str_split(p57, \"\", simplify = TRUE)\n  p27 &lt;- as.character(unlist(str_split(x[nchar(x) == 5], \"\")))\n  p27 &lt;- p27[!(p27 %in% p57)]\n  display[\"p5\"] &lt;- names(sort(table(p27)))[1]\n  display[\"p7\"] &lt;- names(sort(table(p27)))[2]\n  \n  # determine p36\n  p24 &lt;- str_split(eight, \"\", simplify = TRUE)[\n    !(str_split(eight, \"\", simplify = TRUE) %in% \n        str_split(one, \"\", simplify = TRUE))]\n  p24 &lt;- p24[!(p24 %in% display)]\n  p &lt;- as.character(unlist(str_split(x[nchar(x) == 6], \"\")))\n  p &lt;- p[!(p %in% p24)]\n  p &lt;- sort(table(p))\n  p36 &lt;- p[(names(p) %in% str_split(one, \"\", simplify = TRUE))]\n  display[\"p3\"] &lt;- names(p36)[1]\n  display[\"p6\"] &lt;- names(p36)[2]\n  \n  # determine p24\n  p24 &lt;- unlist(str_split(x[nchar(x) == 5], \"\"))\n  p24 &lt;- sort(table(p24[!(p24 %in% display)]))\n  display[\"p2\"] &lt;- names(p24)[1]\n  display[\"p4\"] &lt;- names(p24)[2]\n  display\n  \n  zero &lt;- paste0(sort(display[c(1:3,5:7)]), collapse = \"\")\n  one &lt;- paste0(sort(display[c(3,6)]), collapse = \"\")\n  two &lt;- paste0(sort(display[c(1,3,4:5,7)]), collapse = \"\")\n  three &lt;- paste0(sort(display[c(1,3:4,6:7)]), collapse = \"\")\n  four &lt;- paste0(sort(display[c(2:4,6)]), collapse = \"\")\n  five &lt;- paste0(sort(display[c(1:2,4,6:7)]), collapse = \"\")\n  six &lt;- paste0(sort(display[c(1:2,4:7)]), collapse = \"\")\n  seven &lt;- paste0(sort(display[c(1,3,6)]), collapse = \"\")\n  eight &lt;- paste0(sort(display[c(1:7)]), collapse = \"\")\n  nine &lt;- paste0(sort(display[c(1:4,6:7)]), collapse = \"\")\n  \n  x &lt;- as.character(x1[11:14])\n  x &lt;- sapply(x, sortV)\n  \n  returnNumber &lt;- function(x) {\n    return(case_when(\n      x == zero ~ 0,\n      x == one ~ 1,\n      x == two ~ 2,\n      x == three ~ 3,\n      x == four ~ 4,\n      x == five ~ 5,\n      x == six ~ 6,\n      x == seven ~ 7,\n      x == eight ~ 8,\n      x == nine ~ 9\n    ))\n  }\n  \n  x &lt;- paste0(sapply(x, returnNumber), collapse = \"\")\n  return(as.numeric(x))\n}\n\nsum(apply(df, 1, getNumber))\n\n[1] 1004688"
+  },
+  {
+    "objectID": "2018/04/2018-04.html",
+    "href": "2018/04/2018-04.html",
+    "title": "Repose Record",
+    "section": "",
+    "text": "library(tidyverse)\nlibrary(data.table)\nlibrary(stringi)\ndt &lt;- readLines(\"input.txt\")\npattern &lt;- \"\\\\[([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})\\\\] (.*)\"\ndt &lt;- data.table(do.call(rbind, stri_match_all_regex(dt, pattern)))\ncolnames(dt) &lt;- c(\"input\", \"time\", \"action\")\ndt$guard &lt;- as.numeric(do.call(rbind, stri_match_all_regex(dt$action, \"[0-9]{3,4}\")))\ndt$time &lt;- as.POSIXct(dt$time)\ndt$action &lt;- ifelse(dt$action == \"falls asleep\", \"asleep\", \"awake\")\ndt &lt;- dt[order(time)] |&gt; \n  fill(guard) |&gt;\n  select(-input) |&gt;\n  mutate(minute = minute(time), day = as.Date(time)) |&gt;\n  filter(hour(time) == 0)"
+  },
+  {
+    "objectID": "2018/04/2018-04.html#part-1",
+    "href": "2018/04/2018-04.html#part-1",
+    "title": "Repose Record",
+    "section": "Part 1",
+    "text": "Part 1\n\ndata.table(\"day\" =\n             rep(seq.Date(as.Date(min(dt$time)), \n                          as.Date(max(dt$time)), \n                          by = \"day\"), \n                 each = 60),\n           \"minute\" = 0:59) |&gt;\n  left_join(dt, by = c(\"day\", \"minute\")) |&gt;\n  select(-time) |&gt;\n  arrange(day, minute) |&gt;\n  fill(action, guard) |&gt;\n  filter(action == \"asleep\") |&gt;\n  dcast(guard ~ minute, value.var = \"action\", fun.aggregate = length) -&gt; saved\nsaved %&gt;%\n  mutate(total = rowSums(.) - guard) |&gt;\n  filter(total == max(total)) |&gt;\n  select(-total) |&gt;\n  as.vector() |&gt;\n  unlist() -&gt; vec\n\nunname(vec[\"guard\"] * as.numeric(names(which.max(vec[-1]))))\n\n[1] 146622"
+  },
+  {
+    "objectID": "2018/04/2018-04.html#part-2",
+    "href": "2018/04/2018-04.html#part-2",
+    "title": "Repose Record",
+    "section": "Part 2",
+    "text": "Part 2\n\nsaved |&gt;\n  pivot_longer(cols = matches(\"[0-9]{1,2}\"), names_to = \"minute\", values_to = \"times\") |&gt;\n  filter(times == max(times)) |&gt;\n  mutate(value = guard * as.numeric(minute)) |&gt;\n  pull(value)\n\n[1] 31848"
+  },
+  {
+    "objectID": "2018/06/2018-06.html",
+    "href": "2018/06/2018-06.html",
+    "title": "Chronal Coordinates",
+    "section": "",
+    "text": "library(data.table)\nlibrary(dbscan)\ndt &lt;- fread(\"input.txt\")\ncolnames(dt) &lt;- c(\"x\", \"y\")\ndt$x &lt;- dt$x + 1\ndt$y &lt;- dt$y + 1\ndt$id &lt;- 1:nrow(dt)\nhead(dt)\n\n       x     y    id\n   &lt;num&gt; &lt;num&gt; &lt;int&gt;\n1:   109   325     1\n2:    47    92     2\n3:   357   217     3\n4:   210   170     4\n5:   171   332     5\n6:   333   216     6"
+  },
+  {
+    "objectID": "2018/06/2018-06.html#part-1",
+    "href": "2018/06/2018-06.html#part-1",
+    "title": "Chronal Coordinates",
+    "section": "Part 1",
+    "text": "Part 1\n\nsize &lt;- max(max(dt$x), max(dt$y))\nmat &lt;- matrix(NA, size, size)\nmat[as.matrix(dt[, 1:2])] &lt;- dt$id\n\nfor(x in 1:ncol(mat)) {\n  for(y in 1:nrow(mat)) {\n    distX &lt;- abs(x - dt$x)\n    distY &lt;- abs(y - dt$y)\n    dist &lt;- (distX + distY) / 2\n    closest &lt;- dist[dist == min(dist)]\n    mat[x,y] &lt;- ifelse(length(closest) == 1, which.min(dist), NA)\n  }\n}\n\nedges &lt;- unique(c(mat[1, ], mat[,1], mat[nrow(mat), ], mat[, ncol(mat)]))\nmat[mat %in% edges] &lt;- NA\nmax(table(mat))\n\n[1] 4166"
+  },
+  {
+    "objectID": "2018/06/2018-06.html#part-2",
+    "href": "2018/06/2018-06.html#part-2",
+    "title": "Chronal Coordinates",
+    "section": "Part 2",
+    "text": "Part 2\n\ngrid &lt;- expand.grid(1:size, 1:size)\nsapply(1:nrow(grid), function(i) {\n  dist &lt;- abs(dt$x - grid$Var1[i]) + abs(dt$y - grid$Var2[i])\n  if(sum(dist) &lt; 10000) { return(i) }\n  else { return(NA) }\n}) |&gt; \n  na.exclude() |&gt;\n  length()\n\n[1] 42250"
+  },
+  {
+    "objectID": "2026/02/2026-02.html",
+    "href": "2026/02/2026-02.html",
+    "title": "Fulminating Farmland",
+    "section": "",
+    "text": "library(mistlecode)\n\noptions(scipen = 999)"
+  },
+  {
+    "objectID": "2026/02/2026-02.html#part-1",
+    "href": "2026/02/2026-02.html#part-1",
+    "title": "Fulminating Farmland",
+    "section": "Part 1",
+    "text": "Part 1\nI got much more tripped up by this than I expected. I have mistlecode::index() but it never does what I actually need which is that but with which(). I should just make it. However, I am quite pleased with my little bit of math for getting the correct distance anyways.\n\npattern &lt;- c('r', 'o', 'y', 'g', 'b', 'v')\nprogram &lt;- \n  'input.txt' |&gt;\n  readLines() |&gt;\n  strsplit('') |&gt;\n  unlist()\n\n\nstep &lt;- function(index = 1, current = 'r', distance = 0) {\n  if (index == length(program) + 1) return(distance)\n  nxt &lt;- pattern[which(pattern == program[index])]\n  if (current == nxt) {\n    jump &lt;- 6L\n  } else {\n    jump &lt;- which(pattern == nxt) - which(pattern == current)\n    if (jump &lt; 0) jump &lt;- 6 - abs(jump)\n  }\n  step(index + 1, nxt, distance + jump)\n}\nstep()\n\n[1] 3529"
+  },
+  {
+    "objectID": "2026/02/2026-02.html#part-2",
+    "href": "2026/02/2026-02.html#part-2",
+    "title": "Fulminating Farmland",
+    "section": "Part 2",
+    "text": "Part 2\nThis again took me far too long to figure out. I was trying some nonsense math-based solution using table() and eventually realized I could just make the program a factor() and sort() it to get everything set up then re-use the step() function from above. The levels are just starting with r and then whatever is a distance of 5 away (the farthest it can be without being itself).\n\nprogram &lt;- \n  'input.txt' |&gt;\n  readLines() |&gt;\n  strsplit('') |&gt;\n  unlist() |&gt;\n  factor(levels = c('r', 'v', 'b', 'g', 'y', 'o')) |&gt; \n  sort()\nstep()\n\n[1] 5815"
   },
   {
     "objectID": "2024/02/2024-02.html",
