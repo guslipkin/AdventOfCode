@@ -1,6 +1,7 @@
 ---
-title: "03: Perfectly Spherical Houses in a Vacuum"
+title: "Perfectly Spherical Houses in a Vacuum"
 format: html
+date: "2015-12-03"
 ---
 
 ```{r}

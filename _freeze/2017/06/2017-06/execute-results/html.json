@@ -1,0 +1,15 @@
+{
+  "hash": "a4410c8f592b4a1da2b56798f8e5735d",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Memory Reallocation\"\nformat: html\ndate: \"2017-12-06\"\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\n\nmdt <- \n  readLines(\"input.txt\") |>\n  stringr::str_split_1(\"\\\\s\") |>\n  as.integer()\n```\n:::\n\n\n\n## Part 1\n\nI tried this a while back and completely discarded what I had without looking. I'm quite pleased with using `hash()` to identify each unique combination.\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\nredist <- function(x, index, items = NULL) {\n  if (is.null(items)) {\n    items <- x[index]\n    x[index] <- 0\n    index <- index + 1\n  }\n  if (items == 0) return(x)\n  if (index > length(x)) index <- 1\n  x[index] <- x[index] + 1\n  redist(x, index + 1, items - 1)\n}\n\nhashes <- character()\ncounter <- 0\nrepeat {\n  hashes <- c(hashes, hash(mdt))\n  if (any(duplicated(hashes))) break\n  mdt <- redist(mdt, which.max(mdt)[1])\n  counter <- counter + 1\n}\ncounter\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 7864\n```\n\n\n:::\n:::\n\n\n\n## Part 2\n\nI don't understand why, but if I run part 1 a second time I get the right answer.\n\n`1695`",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

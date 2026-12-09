@@ -1,5 +1,7 @@
 ---
-title: "05: How About a Nice Game of Chess?"
+title: "How About a Nice Game of Chess?"
+format: html
+date: "2016-12-05"
 ---
 
 ```{r}

@@ -1,5 +1,7 @@
 ---
-title: "23: Opening the Turing Lock"
+title: "Opening the Turing Lock"
+format: html
+date: "2015-12-23"
 ---
 
 ```{r}

@@ -1,5 +1,7 @@
 ---
-title: "14: Reindeer Olympics"
+title: "Reindeer Olympics"
+format: html
+date: "2015-12-14"
 ---
 
 ```{r}

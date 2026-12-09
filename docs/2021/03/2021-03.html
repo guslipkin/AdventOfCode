@@ -177,76 +177,124 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(data.table)</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(compositions)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">library</span>(data.table)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'data.table'
+
+The following objects are masked from 'package:lubridate':
+
+    hour, isoweek, mday, minute, month, quarter, second, wday, week,
+    yday, year
+
+The following objects are masked from 'package:dplyr':
+
+    between, first, last
+
+The following object is masked from 'package:purrr':
+
+    transpose</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="fu">library</span>(compositions)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Welcome to compositions, a package for compositional data analysis.
+Find an intro with "? compositions"
+
+
+Attaching package: 'compositions'
+
+The following objects are masked from 'package:stats':
+
+    anova, cor, cov, dist, var
+
+The following object is masked from 'package:graphics':
+
+    segments
+
+The following objects are masked from 'package:base':
+
+    %*%, norm, scale, scale.default</code></pre>
+</div>
 </div>
 <section id="part-1" class="level2"><h2 class="anchored" data-anchor-id="part-1">Part 1</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a><span class="co"># part 1</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a>dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
-<span id="cb2-3"><a href="#cb2-3"></a>dt <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dt, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-4"><a href="#cb2-4"></a></span>
-<span id="cb2-5"><a href="#cb2-5"></a>get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb2-6"><a href="#cb2-6"></a>  <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
-<span id="cb2-7"><a href="#cb2-7"></a>o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb2-8"><a href="#cb2-8"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
-<span id="cb2-9"><a href="#cb2-9"></a>  o <span class="ot">&lt;-</span> <span class="fu">append</span>(o, <span class="fu">get_mode</span>(dt[,i]))</span>
-<span id="cb2-10"><a href="#cb2-10"></a></span>
-<span id="cb2-11"><a href="#cb2-11"></a>o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(o, <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb2-12"><a href="#cb2-12"></a></span>
-<span id="cb2-13"><a href="#cb2-13"></a>get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb2-14"><a href="#cb2-14"></a>  <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
-<span id="cb2-15"><a href="#cb2-15"></a>c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb2-16"><a href="#cb2-16"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
-<span id="cb2-17"><a href="#cb2-17"></a>  c <span class="ot">&lt;-</span> <span class="fu">append</span>(c, <span class="fu">get_mode</span>(dt[,i]))</span>
-<span id="cb2-18"><a href="#cb2-18"></a>c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(c, <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb2-19"><a href="#cb2-19"></a></span>
-<span id="cb2-20"><a href="#cb2-20"></a>o <span class="sc">*</span> c</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a><span class="co"># part 1</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a>dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
+<span id="cb7-3"><a href="#cb7-3"></a>dt <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dt, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a></span>
+<span id="cb7-5"><a href="#cb7-5"></a>get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb7-6"><a href="#cb7-6"></a>  <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
+<span id="cb7-7"><a href="#cb7-7"></a>o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb7-8"><a href="#cb7-8"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
+<span id="cb7-9"><a href="#cb7-9"></a>  o <span class="ot">&lt;-</span> <span class="fu">append</span>(o, <span class="fu">get_mode</span>(dt[,i]))</span>
+<span id="cb7-10"><a href="#cb7-10"></a></span>
+<span id="cb7-11"><a href="#cb7-11"></a>o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(o, <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb7-12"><a href="#cb7-12"></a></span>
+<span id="cb7-13"><a href="#cb7-13"></a>get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb7-14"><a href="#cb7-14"></a>  <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
+<span id="cb7-15"><a href="#cb7-15"></a>c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb7-16"><a href="#cb7-16"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
+<span id="cb7-17"><a href="#cb7-17"></a>  c <span class="ot">&lt;-</span> <span class="fu">append</span>(c, <span class="fu">get_mode</span>(dt[,i]))</span>
+<span id="cb7-18"><a href="#cb7-18"></a>c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(c, <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb7-19"><a href="#cb7-19"></a></span>
+<span id="cb7-20"><a href="#cb7-20"></a>o <span class="sc">*</span> c</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 4174964</code></pre>
 </div>
 </div>
 </section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a><span class="co"># part 2</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a>dtM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
-<span id="cb4-3"><a href="#cb4-3"></a>dtM <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dtM, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-4"><a href="#cb4-4"></a>dtM <span class="ot">&lt;-</span> dtM <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
-<span id="cb4-5"><a href="#cb4-5"></a>dt <span class="ot">&lt;-</span> dtM</span>
-<span id="cb4-6"><a href="#cb4-6"></a></span>
-<span id="cb4-7"><a href="#cb4-7"></a>get_modeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
-<span id="cb4-8"><a href="#cb4-8"></a>  temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
-<span id="cb4-9"><a href="#cb4-9"></a>  <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb4-10"><a href="#cb4-10"></a>}</span>
-<span id="cb4-11"><a href="#cb4-11"></a>o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb4-12"><a href="#cb4-12"></a></span>
-<span id="cb4-13"><a href="#cb4-13"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb4-14"><a href="#cb4-14"></a>  dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span></span>
-<span id="cb4-15"><a href="#cb4-15"></a>    <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(.<span class="sc">==</span><span class="fu">get_modeMax</span>(dt[,i])))</span>
-<span id="cb4-16"><a href="#cb4-16"></a>  <span class="cf">if</span>(<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb4-17"><a href="#cb4-17"></a>    oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb4-18"><a href="#cb4-18"></a>    <span class="cf">break</span></span>
-<span id="cb4-19"><a href="#cb4-19"></a>  }</span>
-<span id="cb4-20"><a href="#cb4-20"></a>}</span>
-<span id="cb4-21"><a href="#cb4-21"></a></span>
-<span id="cb4-22"><a href="#cb4-22"></a>dt <span class="ot">&lt;-</span> dtM</span>
-<span id="cb4-23"><a href="#cb4-23"></a>get_modeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
-<span id="cb4-24"><a href="#cb4-24"></a>  temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
-<span id="cb4-25"><a href="#cb4-25"></a>  <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb4-26"><a href="#cb4-26"></a>}</span>
-<span id="cb4-27"><a href="#cb4-27"></a>c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb4-28"><a href="#cb4-28"></a></span>
-<span id="cb4-29"><a href="#cb4-29"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb4-30"><a href="#cb4-30"></a>  dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span></span>
-<span id="cb4-31"><a href="#cb4-31"></a>    <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(.<span class="sc">==</span><span class="fu">get_modeMin</span>(dt[,i])))</span>
-<span id="cb4-32"><a href="#cb4-32"></a>  <span class="cf">if</span>(<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb4-33"><a href="#cb4-33"></a>    co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb4-34"><a href="#cb4-34"></a>    <span class="cf">break</span></span>
-<span id="cb4-35"><a href="#cb4-35"></a>  }</span>
-<span id="cb4-36"><a href="#cb4-36"></a>}</span>
-<span id="cb4-37"><a href="#cb4-37"></a></span>
-<span id="cb4-38"><a href="#cb4-38"></a><span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="co"># part 2</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>dtM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
+<span id="cb9-3"><a href="#cb9-3"></a>dtM <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dtM, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4"></a>dtM <span class="ot">&lt;-</span> dtM <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
+<span id="cb9-5"><a href="#cb9-5"></a>dt <span class="ot">&lt;-</span> dtM</span>
+<span id="cb9-6"><a href="#cb9-6"></a></span>
+<span id="cb9-7"><a href="#cb9-7"></a>get_modeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
+<span id="cb9-8"><a href="#cb9-8"></a>  temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
+<span id="cb9-9"><a href="#cb9-9"></a>  <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb9-10"><a href="#cb9-10"></a>}</span>
+<span id="cb9-11"><a href="#cb9-11"></a>o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb9-12"><a href="#cb9-12"></a></span>
+<span id="cb9-13"><a href="#cb9-13"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb9-14"><a href="#cb9-14"></a>  dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span></span>
+<span id="cb9-15"><a href="#cb9-15"></a>    <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(.<span class="sc">==</span><span class="fu">get_modeMax</span>(dt[,i])))</span>
+<span id="cb9-16"><a href="#cb9-16"></a>  <span class="cf">if</span>(<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb9-17"><a href="#cb9-17"></a>    oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb9-18"><a href="#cb9-18"></a>    <span class="cf">break</span></span>
+<span id="cb9-19"><a href="#cb9-19"></a>  }</span>
+<span id="cb9-20"><a href="#cb9-20"></a>}</span>
+<span id="cb9-21"><a href="#cb9-21"></a></span>
+<span id="cb9-22"><a href="#cb9-22"></a>dt <span class="ot">&lt;-</span> dtM</span>
+<span id="cb9-23"><a href="#cb9-23"></a>get_modeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
+<span id="cb9-24"><a href="#cb9-24"></a>  temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
+<span id="cb9-25"><a href="#cb9-25"></a>  <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb9-26"><a href="#cb9-26"></a>}</span>
+<span id="cb9-27"><a href="#cb9-27"></a>c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb9-28"><a href="#cb9-28"></a></span>
+<span id="cb9-29"><a href="#cb9-29"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb9-30"><a href="#cb9-30"></a>  dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span></span>
+<span id="cb9-31"><a href="#cb9-31"></a>    <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(.<span class="sc">==</span><span class="fu">get_modeMin</span>(dt[,i])))</span>
+<span id="cb9-32"><a href="#cb9-32"></a>  <span class="cf">if</span>(<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb9-33"><a href="#cb9-33"></a>    co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb9-34"><a href="#cb9-34"></a>    <span class="cf">break</span></span>
+<span id="cb9-35"><a href="#cb9-35"></a>  }</span>
+<span id="cb9-36"><a href="#cb9-36"></a>}</span>
+<span id="cb9-37"><a href="#cb9-37"></a></span>
+<span id="cb9-38"><a href="#cb9-38"></a><span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 4474944</code></pre>
 </div>
@@ -256,202 +304,202 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>I’m not sure why <code>readLines</code> wasn’t working last night but I also switched to <code>str_split_fixed</code> from <code>stringr</code> and it’s so much faster now.</p>
 <section id="fastest-solution" class="level3"><h3 class="anchored" data-anchor-id="fastest-solution">Fastest solution</h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb6-2"><a href="#cb6-2"></a><span class="co"># part 1</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a>dt <span class="ot">&lt;-</span> stringr<span class="sc">::</span><span class="fu">str_split_fixed</span>(<span class="fu">readLines</span>(<span class="st">"input.txt"</span>), <span class="at">pattern =</span> <span class="st">""</span>, <span class="at">n =</span> <span class="dv">12</span>)</span>
-<span id="cb6-4"><a href="#cb6-4"></a>dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, as.integer))</span>
-<span id="cb6-5"><a href="#cb6-5"></a></span>
-<span id="cb6-6"><a href="#cb6-6"></a>getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb6-7"><a href="#cb6-7"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb6-8"><a href="#cb6-8"></a>getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb6-9"><a href="#cb6-9"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb6-10"><a href="#cb6-10"></a></span>
-<span id="cb6-11"><a href="#cb6-11"></a><span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
-<span id="cb6-12"><a href="#cb6-12"></a>  <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="co"># part 1</span></span>
+<span id="cb11-3"><a href="#cb11-3"></a>dt <span class="ot">&lt;-</span> stringr<span class="sc">::</span><span class="fu">str_split_fixed</span>(<span class="fu">readLines</span>(<span class="st">"input.txt"</span>), <span class="at">pattern =</span> <span class="st">""</span>, <span class="at">n =</span> <span class="dv">12</span>)</span>
+<span id="cb11-4"><a href="#cb11-4"></a>dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, as.integer))</span>
+<span id="cb11-5"><a href="#cb11-5"></a></span>
+<span id="cb11-6"><a href="#cb11-6"></a>getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb11-7"><a href="#cb11-7"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb11-8"><a href="#cb11-8"></a>getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb11-9"><a href="#cb11-9"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb11-10"><a href="#cb11-10"></a></span>
+<span id="cb11-11"><a href="#cb11-11"></a><span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
+<span id="cb11-12"><a href="#cb11-12"></a>  <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 4174964</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="co"># part 2</span></span>
-<span id="cb8-2"><a href="#cb8-2"></a>dto <span class="ot">&lt;-</span> dt</span>
-<span id="cb8-3"><a href="#cb8-3"></a>dtc <span class="ot">&lt;-</span> dt</span>
-<span id="cb8-4"><a href="#cb8-4"></a></span>
-<span id="cb8-5"><a href="#cb8-5"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb8-6"><a href="#cb8-6"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb8-7"><a href="#cb8-7"></a>    dto <span class="ot">&lt;-</span> dto <span class="sc">|&gt;</span></span>
-<span id="cb8-8"><a href="#cb8-8"></a>      <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dto[, i]) <span class="sc">&gt;=</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
-<span id="cb8-9"><a href="#cb8-9"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb8-10"><a href="#cb8-10"></a>    dtc <span class="ot">&lt;-</span> dtc <span class="sc">|&gt;</span></span>
-<span id="cb8-11"><a href="#cb8-11"></a>      <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dtc[, i]) <span class="sc">&lt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
-<span id="cb8-12"><a href="#cb8-12"></a>}</span>
-<span id="cb8-13"><a href="#cb8-13"></a></span>
-<span id="cb8-14"><a href="#cb8-14"></a><span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
-<span id="cb8-15"><a href="#cb8-15"></a>  <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a><span class="co"># part 2</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>dto <span class="ot">&lt;-</span> dt</span>
+<span id="cb13-3"><a href="#cb13-3"></a>dtc <span class="ot">&lt;-</span> dt</span>
+<span id="cb13-4"><a href="#cb13-4"></a></span>
+<span id="cb13-5"><a href="#cb13-5"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb13-6"><a href="#cb13-6"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb13-7"><a href="#cb13-7"></a>    dto <span class="ot">&lt;-</span> dto <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>      <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dto[, i]) <span class="sc">&gt;=</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
+<span id="cb13-9"><a href="#cb13-9"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb13-10"><a href="#cb13-10"></a>    dtc <span class="ot">&lt;-</span> dtc <span class="sc">|&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11"></a>      <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dtc[, i]) <span class="sc">&lt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
+<span id="cb13-12"><a href="#cb13-12"></a>}</span>
+<span id="cb13-13"><a href="#cb13-13"></a></span>
+<span id="cb13-14"><a href="#cb13-14"></a><span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
+<span id="cb13-15"><a href="#cb13-15"></a>  <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 4474944</code></pre>
 </div>
 </div>
 </section><section id="benchmarks" class="level3"><h3 class="anchored" data-anchor-id="benchmarks">Benchmarks</h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a>rbenchmark<span class="sc">::</span><span class="fu">benchmark</span>(</span>
-<span id="cb10-2"><a href="#cb10-2"></a>  <span class="st">"First try"</span> <span class="ot">=</span> {</span>
-<span id="cb10-3"><a href="#cb10-3"></a>    <span class="fu">library</span>(tidyverse)</span>
-<span id="cb10-4"><a href="#cb10-4"></a>    <span class="fu">library</span>(data.table)</span>
-<span id="cb10-5"><a href="#cb10-5"></a>    <span class="fu">library</span>(compositions)</span>
-<span id="cb10-6"><a href="#cb10-6"></a>    </span>
-<span id="cb10-7"><a href="#cb10-7"></a>    <span class="co"># part 1</span></span>
-<span id="cb10-8"><a href="#cb10-8"></a>    dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, </span>
-<span id="cb10-9"><a href="#cb10-9"></a>                           <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
-<span id="cb10-10"><a href="#cb10-10"></a>    dt <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dt, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), </span>
-<span id="cb10-11"><a href="#cb10-11"></a>                          <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-12"><a href="#cb10-12"></a>    </span>
-<span id="cb10-13"><a href="#cb10-13"></a>    get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-14"><a href="#cb10-14"></a>      <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
-<span id="cb10-15"><a href="#cb10-15"></a>    o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb10-16"><a href="#cb10-16"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
-<span id="cb10-17"><a href="#cb10-17"></a>      o <span class="ot">&lt;-</span> <span class="fu">append</span>(o, <span class="fu">get_mode</span>(dt[, i]))</span>
-<span id="cb10-18"><a href="#cb10-18"></a>    o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(o, <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb10-19"><a href="#cb10-19"></a>    </span>
-<span id="cb10-20"><a href="#cb10-20"></a>    get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-21"><a href="#cb10-21"></a>      <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
-<span id="cb10-22"><a href="#cb10-22"></a>    c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb10-23"><a href="#cb10-23"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
-<span id="cb10-24"><a href="#cb10-24"></a>      c <span class="ot">&lt;-</span> <span class="fu">append</span>(c, <span class="fu">get_mode</span>(dt[, i]))</span>
-<span id="cb10-25"><a href="#cb10-25"></a>    c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(c, <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb10-26"><a href="#cb10-26"></a>    </span>
-<span id="cb10-27"><a href="#cb10-27"></a>    o <span class="sc">*</span> c</span>
-<span id="cb10-28"><a href="#cb10-28"></a>    </span>
-<span id="cb10-29"><a href="#cb10-29"></a>    <span class="co"># part 2</span></span>
-<span id="cb10-30"><a href="#cb10-30"></a>    dtM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>,</span>
-<span id="cb10-31"><a href="#cb10-31"></a>                            <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
-<span id="cb10-32"><a href="#cb10-32"></a>    dtM <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dtM, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>),</span>
-<span id="cb10-33"><a href="#cb10-33"></a>                           <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-34"><a href="#cb10-34"></a>    dtM <span class="ot">&lt;-</span> dtM <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
-<span id="cb10-35"><a href="#cb10-35"></a>    dt <span class="ot">&lt;-</span> dtM</span>
-<span id="cb10-36"><a href="#cb10-36"></a></span>
-<span id="cb10-37"><a href="#cb10-37"></a>    get_modeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb10-38"><a href="#cb10-38"></a>      temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
-<span id="cb10-39"><a href="#cb10-39"></a>      <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb10-40"><a href="#cb10-40"></a>    }</span>
-<span id="cb10-41"><a href="#cb10-41"></a>    o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb10-42"><a href="#cb10-42"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb10-43"><a href="#cb10-43"></a>      dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">get_modeMax</span>(dt[, i])))</span>
-<span id="cb10-44"><a href="#cb10-44"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb10-45"><a href="#cb10-45"></a>        oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb10-46"><a href="#cb10-46"></a>        <span class="cf">break</span></span>
-<span id="cb10-47"><a href="#cb10-47"></a>      }</span>
-<span id="cb10-48"><a href="#cb10-48"></a>    }</span>
-<span id="cb10-49"><a href="#cb10-49"></a></span>
-<span id="cb10-50"><a href="#cb10-50"></a>    dt <span class="ot">&lt;-</span> dtM</span>
-<span id="cb10-51"><a href="#cb10-51"></a>    get_modeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb10-52"><a href="#cb10-52"></a>      temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
-<span id="cb10-53"><a href="#cb10-53"></a>      <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb10-54"><a href="#cb10-54"></a>    }</span>
-<span id="cb10-55"><a href="#cb10-55"></a>    c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb10-56"><a href="#cb10-56"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb10-57"><a href="#cb10-57"></a>      dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">get_modeMin</span>(dt[, i])))</span>
-<span id="cb10-58"><a href="#cb10-58"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb10-59"><a href="#cb10-59"></a>        co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb10-60"><a href="#cb10-60"></a>        <span class="cf">break</span></span>
-<span id="cb10-61"><a href="#cb10-61"></a>      }</span>
-<span id="cb10-62"><a href="#cb10-62"></a>    }</span>
-<span id="cb10-63"><a href="#cb10-63"></a></span>
-<span id="cb10-64"><a href="#cb10-64"></a>    <span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span>
-<span id="cb10-65"><a href="#cb10-65"></a>    },</span>
-<span id="cb10-66"><a href="#cb10-66"></a>    <span class="st">"Second try"</span> <span class="ot">=</span> {</span>
-<span id="cb10-67"><a href="#cb10-67"></a>      <span class="fu">library</span>(tidyverse)</span>
-<span id="cb10-68"><a href="#cb10-68"></a>      <span class="fu">library</span>(data.table)</span>
-<span id="cb10-69"><a href="#cb10-69"></a>      <span class="fu">library</span>(compositions)</span>
-<span id="cb10-70"><a href="#cb10-70"></a>      </span>
-<span id="cb10-71"><a href="#cb10-71"></a>      <span class="co"># part 1</span></span>
-<span id="cb10-72"><a href="#cb10-72"></a>      dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-73"><a href="#cb10-73"></a>        <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb10-74"><a href="#cb10-74"></a>        tidyr<span class="sc">::</span><span class="fu">separate</span>(<span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb10-75"><a href="#cb10-75"></a>        <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
-<span id="cb10-76"><a href="#cb10-76"></a>      </span>
-<span id="cb10-77"><a href="#cb10-77"></a>      getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-78"><a href="#cb10-78"></a>        <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
-<span id="cb10-79"><a href="#cb10-79"></a>      getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-80"><a href="#cb10-80"></a>        <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(</span>
-<span id="cb10-81"><a href="#cb10-81"></a>          <span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T</span>
-<span id="cb10-82"><a href="#cb10-82"></a>        )[<span class="dv">1</span>]))</span>
-<span id="cb10-83"><a href="#cb10-83"></a>      </span>
-<span id="cb10-84"><a href="#cb10-84"></a>      o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb10-85"><a href="#cb10-85"></a>      </span>
-<span id="cb10-86"><a href="#cb10-86"></a>      c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>))</span>
-<span id="cb10-87"><a href="#cb10-87"></a>      </span>
-<span id="cb10-88"><a href="#cb10-88"></a>      o <span class="sc">*</span> c</span>
-<span id="cb10-89"><a href="#cb10-89"></a>      </span>
-<span id="cb10-90"><a href="#cb10-90"></a>      <span class="co"># part 2</span></span>
-<span id="cb10-91"><a href="#cb10-91"></a>      dtM <span class="ot">&lt;-</span></span>
-<span id="cb10-92"><a href="#cb10-92"></a>        <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-93"><a href="#cb10-93"></a>        <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb10-94"><a href="#cb10-94"></a>        tidyr<span class="sc">::</span><span class="fu">separate</span>(<span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb10-95"><a href="#cb10-95"></a>        <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
-<span id="cb10-96"><a href="#cb10-96"></a>      dto <span class="ot">&lt;-</span> dtM</span>
-<span id="cb10-97"><a href="#cb10-97"></a>      dtc <span class="ot">&lt;-</span> dtM</span>
-<span id="cb10-98"><a href="#cb10-98"></a>      </span>
-<span id="cb10-99"><a href="#cb10-99"></a>      getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb10-100"><a href="#cb10-100"></a>        temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
-<span id="cb10-101"><a href="#cb10-101"></a>        <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb10-102"><a href="#cb10-102"></a>      }</span>
-<span id="cb10-103"><a href="#cb10-103"></a>      getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb10-104"><a href="#cb10-104"></a>        temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
-<span id="cb10-105"><a href="#cb10-105"></a>        <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
-<span id="cb10-106"><a href="#cb10-106"></a>      }</span>
-<span id="cb10-107"><a href="#cb10-107"></a>      </span>
-<span id="cb10-108"><a href="#cb10-108"></a>      <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb10-109"><a href="#cb10-109"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb10-110"><a href="#cb10-110"></a>          dto <span class="ot">&lt;-</span></span>
-<span id="cb10-111"><a href="#cb10-111"></a>            dto <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">getModeMax</span>(dto[, i])))</span>
-<span id="cb10-112"><a href="#cb10-112"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb10-113"><a href="#cb10-113"></a>          dtc <span class="ot">&lt;-</span></span>
-<span id="cb10-114"><a href="#cb10-114"></a>            dtc <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">getModeMin</span>(dtc[, i])))</span>
-<span id="cb10-115"><a href="#cb10-115"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> <span class="fu">nrow</span>(dtc) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb10-116"><a href="#cb10-116"></a>          oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb10-117"><a href="#cb10-117"></a>          co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
-<span id="cb10-118"><a href="#cb10-118"></a>          <span class="cf">break</span></span>
-<span id="cb10-119"><a href="#cb10-119"></a>        }</span>
-<span id="cb10-120"><a href="#cb10-120"></a>      }</span>
-<span id="cb10-121"><a href="#cb10-121"></a>      </span>
-<span id="cb10-122"><a href="#cb10-122"></a>      <span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span>
-<span id="cb10-123"><a href="#cb10-123"></a>    }, </span>
-<span id="cb10-124"><a href="#cb10-124"></a>  <span class="st">"Third try"</span> <span class="ot">=</span> {</span>
-<span id="cb10-125"><a href="#cb10-125"></a>    <span class="fu">library</span>(dplyr)</span>
-<span id="cb10-126"><a href="#cb10-126"></a>    <span class="co"># part 1</span></span>
-<span id="cb10-127"><a href="#cb10-127"></a>    dt <span class="ot">&lt;-</span> </span>
-<span id="cb10-128"><a href="#cb10-128"></a>      stringr<span class="sc">::</span><span class="fu">str_split_fixed</span>(<span class="fu">readLines</span>(<span class="st">"input.txt"</span>), <span class="at">pattern =</span> <span class="st">""</span>, <span class="at">n =</span> <span class="dv">12</span>)</span>
-<span id="cb10-129"><a href="#cb10-129"></a>    dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, as.integer))</span>
-<span id="cb10-130"><a href="#cb10-130"></a>    </span>
-<span id="cb10-131"><a href="#cb10-131"></a>    getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-132"><a href="#cb10-132"></a>      <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb10-133"><a href="#cb10-133"></a>    getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
-<span id="cb10-134"><a href="#cb10-134"></a>      <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb10-135"><a href="#cb10-135"></a>    </span>
-<span id="cb10-136"><a href="#cb10-136"></a>    <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
-<span id="cb10-137"><a href="#cb10-137"></a>      <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span>
-<span id="cb10-138"><a href="#cb10-138"></a>    </span>
-<span id="cb10-139"><a href="#cb10-139"></a>    <span class="co"># part 2</span></span>
-<span id="cb10-140"><a href="#cb10-140"></a>    dto <span class="ot">&lt;-</span> dt</span>
-<span id="cb10-141"><a href="#cb10-141"></a>    dtc <span class="ot">&lt;-</span> dt</span>
-<span id="cb10-142"><a href="#cb10-142"></a>    </span>
-<span id="cb10-143"><a href="#cb10-143"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
-<span id="cb10-144"><a href="#cb10-144"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb10-145"><a href="#cb10-145"></a>        dto <span class="ot">&lt;-</span> dto <span class="sc">|&gt;</span></span>
-<span id="cb10-146"><a href="#cb10-146"></a>          <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dto[, i]) <span class="sc">&gt;=</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
-<span id="cb10-147"><a href="#cb10-147"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb10-148"><a href="#cb10-148"></a>        dtc <span class="ot">&lt;-</span> dtc <span class="sc">|&gt;</span></span>
-<span id="cb10-149"><a href="#cb10-149"></a>          <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dtc[, i]) <span class="sc">&lt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
-<span id="cb10-150"><a href="#cb10-150"></a>    }</span>
-<span id="cb10-151"><a href="#cb10-151"></a>    </span>
-<span id="cb10-152"><a href="#cb10-152"></a>    <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
-<span id="cb10-153"><a href="#cb10-153"></a>      <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span>
-<span id="cb10-154"><a href="#cb10-154"></a>  }, </span>
-<span id="cb10-155"><a href="#cb10-155"></a>  <span class="at">replications =</span> <span class="dv">100</span>, <span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">order =</span> <span class="st">"user.self"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a>rbenchmark<span class="sc">::</span><span class="fu">benchmark</span>(</span>
+<span id="cb15-2"><a href="#cb15-2"></a>  <span class="st">"First try"</span> <span class="ot">=</span> {</span>
+<span id="cb15-3"><a href="#cb15-3"></a>    <span class="fu">library</span>(tidyverse)</span>
+<span id="cb15-4"><a href="#cb15-4"></a>    <span class="fu">library</span>(data.table)</span>
+<span id="cb15-5"><a href="#cb15-5"></a>    <span class="fu">library</span>(compositions)</span>
+<span id="cb15-6"><a href="#cb15-6"></a>    </span>
+<span id="cb15-7"><a href="#cb15-7"></a>    <span class="co"># part 1</span></span>
+<span id="cb15-8"><a href="#cb15-8"></a>    dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, </span>
+<span id="cb15-9"><a href="#cb15-9"></a>                           <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
+<span id="cb15-10"><a href="#cb15-10"></a>    dt <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dt, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), </span>
+<span id="cb15-11"><a href="#cb15-11"></a>                          <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-12"><a href="#cb15-12"></a>    </span>
+<span id="cb15-13"><a href="#cb15-13"></a>    get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-14"><a href="#cb15-14"></a>      <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
+<span id="cb15-15"><a href="#cb15-15"></a>    o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb15-16"><a href="#cb15-16"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
+<span id="cb15-17"><a href="#cb15-17"></a>      o <span class="ot">&lt;-</span> <span class="fu">append</span>(o, <span class="fu">get_mode</span>(dt[, i]))</span>
+<span id="cb15-18"><a href="#cb15-18"></a>    o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(o, <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb15-19"><a href="#cb15-19"></a>    </span>
+<span id="cb15-20"><a href="#cb15-20"></a>    get_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-21"><a href="#cb15-21"></a>      <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
+<span id="cb15-22"><a href="#cb15-22"></a>    c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb15-23"><a href="#cb15-23"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">13</span>)</span>
+<span id="cb15-24"><a href="#cb15-24"></a>      c <span class="ot">&lt;-</span> <span class="fu">append</span>(c, <span class="fu">get_mode</span>(dt[, i]))</span>
+<span id="cb15-25"><a href="#cb15-25"></a>    c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(c, <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb15-26"><a href="#cb15-26"></a>    </span>
+<span id="cb15-27"><a href="#cb15-27"></a>    o <span class="sc">*</span> c</span>
+<span id="cb15-28"><a href="#cb15-28"></a>    </span>
+<span id="cb15-29"><a href="#cb15-29"></a>    <span class="co"># part 2</span></span>
+<span id="cb15-30"><a href="#cb15-30"></a>    dtM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb15-31"><a href="#cb15-31"></a>                            <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)))</span>
+<span id="cb15-32"><a href="#cb15-32"></a>    dtM <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">separate</span>(dtM, <span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>),</span>
+<span id="cb15-33"><a href="#cb15-33"></a>                           <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-34"><a href="#cb15-34"></a>    dtM <span class="ot">&lt;-</span> dtM <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
+<span id="cb15-35"><a href="#cb15-35"></a>    dt <span class="ot">&lt;-</span> dtM</span>
+<span id="cb15-36"><a href="#cb15-36"></a></span>
+<span id="cb15-37"><a href="#cb15-37"></a>    get_modeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb15-38"><a href="#cb15-38"></a>      temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
+<span id="cb15-39"><a href="#cb15-39"></a>      <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb15-40"><a href="#cb15-40"></a>    }</span>
+<span id="cb15-41"><a href="#cb15-41"></a>    o <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb15-42"><a href="#cb15-42"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb15-43"><a href="#cb15-43"></a>      dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">get_modeMax</span>(dt[, i])))</span>
+<span id="cb15-44"><a href="#cb15-44"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb15-45"><a href="#cb15-45"></a>        oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb15-46"><a href="#cb15-46"></a>        <span class="cf">break</span></span>
+<span id="cb15-47"><a href="#cb15-47"></a>      }</span>
+<span id="cb15-48"><a href="#cb15-48"></a>    }</span>
+<span id="cb15-49"><a href="#cb15-49"></a></span>
+<span id="cb15-50"><a href="#cb15-50"></a>    dt <span class="ot">&lt;-</span> dtM</span>
+<span id="cb15-51"><a href="#cb15-51"></a>    get_modeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb15-52"><a href="#cb15-52"></a>      temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
+<span id="cb15-53"><a href="#cb15-53"></a>      <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb15-54"><a href="#cb15-54"></a>    }</span>
+<span id="cb15-55"><a href="#cb15-55"></a>    c <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb15-56"><a href="#cb15-56"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb15-57"><a href="#cb15-57"></a>      dt <span class="ot">&lt;-</span> dt <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">get_modeMin</span>(dt[, i])))</span>
+<span id="cb15-58"><a href="#cb15-58"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dt) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb15-59"><a href="#cb15-59"></a>        co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dt[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb15-60"><a href="#cb15-60"></a>        <span class="cf">break</span></span>
+<span id="cb15-61"><a href="#cb15-61"></a>      }</span>
+<span id="cb15-62"><a href="#cb15-62"></a>    }</span>
+<span id="cb15-63"><a href="#cb15-63"></a></span>
+<span id="cb15-64"><a href="#cb15-64"></a>    <span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span>
+<span id="cb15-65"><a href="#cb15-65"></a>    },</span>
+<span id="cb15-66"><a href="#cb15-66"></a>    <span class="st">"Second try"</span> <span class="ot">=</span> {</span>
+<span id="cb15-67"><a href="#cb15-67"></a>      <span class="fu">library</span>(tidyverse)</span>
+<span id="cb15-68"><a href="#cb15-68"></a>      <span class="fu">library</span>(data.table)</span>
+<span id="cb15-69"><a href="#cb15-69"></a>      <span class="fu">library</span>(compositions)</span>
+<span id="cb15-70"><a href="#cb15-70"></a>      </span>
+<span id="cb15-71"><a href="#cb15-71"></a>      <span class="co"># part 1</span></span>
+<span id="cb15-72"><a href="#cb15-72"></a>      dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-73"><a href="#cb15-73"></a>        <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb15-74"><a href="#cb15-74"></a>        tidyr<span class="sc">::</span><span class="fu">separate</span>(<span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-75"><a href="#cb15-75"></a>        <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
+<span id="cb15-76"><a href="#cb15-76"></a>      </span>
+<span id="cb15-77"><a href="#cb15-77"></a>      getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-78"><a href="#cb15-78"></a>        <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)[<span class="dv">1</span>]))</span>
+<span id="cb15-79"><a href="#cb15-79"></a>      getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-80"><a href="#cb15-80"></a>        <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">sort</span>(</span>
+<span id="cb15-81"><a href="#cb15-81"></a>          <span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T</span>
+<span id="cb15-82"><a href="#cb15-82"></a>        )[<span class="dv">1</span>]))</span>
+<span id="cb15-83"><a href="#cb15-83"></a>      </span>
+<span id="cb15-84"><a href="#cb15-84"></a>      o <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb15-85"><a href="#cb15-85"></a>      </span>
+<span id="cb15-86"><a href="#cb15-86"></a>      c <span class="ot">&lt;-</span> <span class="fu">unbinary</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>))</span>
+<span id="cb15-87"><a href="#cb15-87"></a>      </span>
+<span id="cb15-88"><a href="#cb15-88"></a>      o <span class="sc">*</span> c</span>
+<span id="cb15-89"><a href="#cb15-89"></a>      </span>
+<span id="cb15-90"><a href="#cb15-90"></a>      <span class="co"># part 2</span></span>
+<span id="cb15-91"><a href="#cb15-91"></a>      dtM <span class="ot">&lt;-</span></span>
+<span id="cb15-92"><a href="#cb15-92"></a>        <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-93"><a href="#cb15-93"></a>        <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb15-94"><a href="#cb15-94"></a>        tidyr<span class="sc">::</span><span class="fu">separate</span>(<span class="st">"V1"</span>, <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>), <span class="at">sep =</span> <span class="st">""</span>, <span class="at">convert =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-95"><a href="#cb15-95"></a>        <span class="fu">select</span>(<span class="sc">-</span><span class="st">"V1"</span>)</span>
+<span id="cb15-96"><a href="#cb15-96"></a>      dto <span class="ot">&lt;-</span> dtM</span>
+<span id="cb15-97"><a href="#cb15-97"></a>      dtc <span class="ot">&lt;-</span> dtM</span>
+<span id="cb15-98"><a href="#cb15-98"></a>      </span>
+<span id="cb15-99"><a href="#cb15-99"></a>      getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb15-100"><a href="#cb15-100"></a>        temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">na.last =</span> T)</span>
+<span id="cb15-101"><a href="#cb15-101"></a>        <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">0</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb15-102"><a href="#cb15-102"></a>      }</span>
+<span id="cb15-103"><a href="#cb15-103"></a>      getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb15-104"><a href="#cb15-104"></a>        temp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(x), <span class="at">decreasing =</span> T, <span class="at">na.last =</span> T)</span>
+<span id="cb15-105"><a href="#cb15-105"></a>        <span class="fu">ifelse</span>(temp[<span class="dv">1</span>] <span class="sc">==</span> temp[<span class="dv">2</span>], <span class="fu">return</span>(<span class="dv">1</span>), <span class="fu">names</span>(temp[<span class="dv">1</span>]))</span>
+<span id="cb15-106"><a href="#cb15-106"></a>      }</span>
+<span id="cb15-107"><a href="#cb15-107"></a>      </span>
+<span id="cb15-108"><a href="#cb15-108"></a>      <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb15-109"><a href="#cb15-109"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb15-110"><a href="#cb15-110"></a>          dto <span class="ot">&lt;-</span></span>
+<span id="cb15-111"><a href="#cb15-111"></a>            dto <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">getModeMax</span>(dto[, i])))</span>
+<span id="cb15-112"><a href="#cb15-112"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb15-113"><a href="#cb15-113"></a>          dtc <span class="ot">&lt;-</span></span>
+<span id="cb15-114"><a href="#cb15-114"></a>            dtc <span class="sc">%&gt;%</span> <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">getModeMin</span>(dtc[, i])))</span>
+<span id="cb15-115"><a href="#cb15-115"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> <span class="fu">nrow</span>(dtc) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb15-116"><a href="#cb15-116"></a>          oxygen <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb15-117"><a href="#cb15-117"></a>          co2 <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>,]), <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb15-118"><a href="#cb15-118"></a>          <span class="cf">break</span></span>
+<span id="cb15-119"><a href="#cb15-119"></a>        }</span>
+<span id="cb15-120"><a href="#cb15-120"></a>      }</span>
+<span id="cb15-121"><a href="#cb15-121"></a>      </span>
+<span id="cb15-122"><a href="#cb15-122"></a>      <span class="fu">unbinary</span>(oxygen) <span class="sc">*</span> <span class="fu">unbinary</span>(co2)</span>
+<span id="cb15-123"><a href="#cb15-123"></a>    }, </span>
+<span id="cb15-124"><a href="#cb15-124"></a>  <span class="st">"Third try"</span> <span class="ot">=</span> {</span>
+<span id="cb15-125"><a href="#cb15-125"></a>    <span class="fu">library</span>(dplyr)</span>
+<span id="cb15-126"><a href="#cb15-126"></a>    <span class="co"># part 1</span></span>
+<span id="cb15-127"><a href="#cb15-127"></a>    dt <span class="ot">&lt;-</span> </span>
+<span id="cb15-128"><a href="#cb15-128"></a>      stringr<span class="sc">::</span><span class="fu">str_split_fixed</span>(<span class="fu">readLines</span>(<span class="st">"input.txt"</span>), <span class="at">pattern =</span> <span class="st">""</span>, <span class="at">n =</span> <span class="dv">12</span>)</span>
+<span id="cb15-129"><a href="#cb15-129"></a>    dt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, as.integer))</span>
+<span id="cb15-130"><a href="#cb15-130"></a>    </span>
+<span id="cb15-131"><a href="#cb15-131"></a>    getModeMin <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-132"><a href="#cb15-132"></a>      <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb15-133"><a href="#cb15-133"></a>    getModeMax <span class="ot">&lt;-</span> <span class="cf">function</span>(x)</span>
+<span id="cb15-134"><a href="#cb15-134"></a>      <span class="fu">return</span>(<span class="fu">ifelse</span>(<span class="fu">mean</span>(x) <span class="sc">&gt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb15-135"><a href="#cb15-135"></a>    </span>
+<span id="cb15-136"><a href="#cb15-136"></a>    <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMax), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
+<span id="cb15-137"><a href="#cb15-137"></a>      <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">apply</span>(dt, <span class="dv">2</span>, getModeMin), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span>
+<span id="cb15-138"><a href="#cb15-138"></a>    </span>
+<span id="cb15-139"><a href="#cb15-139"></a>    <span class="co"># part 2</span></span>
+<span id="cb15-140"><a href="#cb15-140"></a>    dto <span class="ot">&lt;-</span> dt</span>
+<span id="cb15-141"><a href="#cb15-141"></a>    dtc <span class="ot">&lt;-</span> dt</span>
+<span id="cb15-142"><a href="#cb15-142"></a>    </span>
+<span id="cb15-143"><a href="#cb15-143"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) {</span>
+<span id="cb15-144"><a href="#cb15-144"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dto) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb15-145"><a href="#cb15-145"></a>        dto <span class="ot">&lt;-</span> dto <span class="sc">|&gt;</span></span>
+<span id="cb15-146"><a href="#cb15-146"></a>          <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dto[, i]) <span class="sc">&gt;=</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
+<span id="cb15-147"><a href="#cb15-147"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(dtc) <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb15-148"><a href="#cb15-148"></a>        dtc <span class="ot">&lt;-</span> dtc <span class="sc">|&gt;</span></span>
+<span id="cb15-149"><a href="#cb15-149"></a>          <span class="fu">filter_at</span>(i, <span class="fu">all_vars</span>(. <span class="sc">==</span> <span class="fu">ifelse</span>(<span class="fu">mean</span>(dtc[, i]) <span class="sc">&lt;</span> .<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">0</span>)))</span>
+<span id="cb15-150"><a href="#cb15-150"></a>    }</span>
+<span id="cb15-151"><a href="#cb15-151"></a>    </span>
+<span id="cb15-152"><a href="#cb15-152"></a>    <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dto[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>) <span class="sc">*</span></span>
+<span id="cb15-153"><a href="#cb15-153"></a>      <span class="fu">strtoi</span>(<span class="fu">paste</span>(<span class="fu">as.character</span>(dtc[<span class="dv">1</span>, ]), <span class="at">collapse =</span> <span class="st">""</span>), <span class="at">base =</span> <span class="dv">2</span>)</span>
+<span id="cb15-154"><a href="#cb15-154"></a>  }, </span>
+<span id="cb15-155"><a href="#cb15-155"></a>  <span class="at">replications =</span> <span class="dv">100</span>, <span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">order =</span> <span class="st">"user.self"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        test replications user.self sys.self elapsed
-3  Third try          100     4.747    0.021   4.817
-2 Second try          100     7.964    0.067   8.131
-1  First try          100     7.982    0.068   8.150</code></pre>
+3  Third try          100     3.228    0.014   3.319
+2 Second try          100     5.898    0.024   6.283
+1  First try          100     6.648    0.040   6.956</code></pre>
 </div>
 </div>
 

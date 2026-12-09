@@ -17,6 +17,9 @@ listing:
     - '2020/*/*.qmd'
     - '2019/*/*.qmd'
     - '2018/*/*.qmd'
+    - '2017/*/*.qmd'
+    - '2016/*/*.qmd'
+    - '2015/*/*.qmd'
   date-format: 'YYYY-DD'
   sort: "date desc"
   type: table
@@ -28,14 +31,6 @@ listing:
 
 Welcome to my Advent of Code ~~blog~~ book! All of my solutions are in R with varying degrees of complexity and documentation and written 100% by me, a regular human being (with only some artificial parts installed (in my mouth and shoulders)).
 
-::: {.callout-caution}
-
-## Under Construction
-
-I'm currently trying to convert this from a Quarto Book to a Quarto Blog. There ended up being too much for the Book format to handle so I'm hoping a Blog is easier to maintain.
-
-:::
-
 ## Star Chart
 
 ```{r}
@@ -43,7 +38,7 @@ I'm currently trying to convert this from a Quarto Book to a Quarto Blog. There 
 #| include: false
 library(quarto)
 years <- c(2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)
-stars <- c(  43,   18,   16,   12,    8,   23,   26,   28,   16,   19,   15,    9)
+stars <- c(  43,   18,   18,   12,    8,   23,   26,   28,   16,   19,   15,    9)
 
 mapply(\(y, s) {
   c("star" = rev(seq_len(s))) |>

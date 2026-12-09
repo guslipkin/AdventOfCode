@@ -1,6 +1,7 @@
 ---
-title: "02: Corruption Checksum"
+title: "Corruption Checksum"
 format: html
+date: "2017-12-02"
 ---
 
 ```{r}

@@ -1,5 +1,7 @@
 ---
-title: "21: RPG Simulator 20XX"
+title: "RPG Simulator 20XX"
+format: html
+date: "2015-12-21"
 ---
 
 ```{r}

@@ -1,5 +1,7 @@
 ---
-title: "05: A Maze of Twisty Trampolines, All Alike"
+title: "A Maze of Twisty Trampolines, All Alike"
+format: html
+date: "2017-12-05"
 ---
 
 ```{r}

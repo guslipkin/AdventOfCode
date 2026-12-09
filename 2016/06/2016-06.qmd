@@ -1,5 +1,7 @@
 ---
-title: "06: Signals and Noise"
+title: "Signals and Noise"
+format: html
+date: "2016-12-06"
 ---
 
 ```{r}

@@ -1,5 +1,7 @@
 ---
-title: "08: I Heard You Like Registers"
+title: "I Heard You Like Registers"
+format: html
+date: "2017-12-08"
 ---
 
 ```{r}

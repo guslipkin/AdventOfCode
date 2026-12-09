@@ -1,6 +1,7 @@
 ---
-title: "2016-02: Bathroom Security"
+title: "Bathroom Security"
 format: html
+date: "2016-12-02"
 ---
 
 ```{r}

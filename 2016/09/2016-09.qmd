@@ -1,5 +1,7 @@
 ---
-title: "09: Explosives in Cyberspace"
+title: "Explosives in Cyberspace"
+format: html
+date: "2016-12-09"
 ---
 
 ```{r}

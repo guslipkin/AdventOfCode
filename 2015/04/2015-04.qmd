@@ -1,6 +1,7 @@
 ---
-title: "04: The Ideal Stocking Stuffer"
+title: "The Ideal Stocking Stuffer"
 format: html
+date: "2015-12-04"
 ---
 
 ```{r}

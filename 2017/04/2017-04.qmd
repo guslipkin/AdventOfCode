@@ -1,5 +1,7 @@
 ---
-title: "04: High-Entropy Passphrases"
+title: "High-Entropy Passphrases"
+format: html
+date: "2017-12-04"
 ---
 
 ```{r}

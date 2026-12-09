@@ -1,5 +1,7 @@
 ---
-title: "16: Permutation Promenade"
+title: "Permutation Promenade"
+format: html
+date: "2017-12-16"
 ---
 
 ```{r}

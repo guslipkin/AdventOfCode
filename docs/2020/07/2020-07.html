@@ -170,55 +170,175 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(mistlecode)</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">options</span>(<span class="at">scipen =</span> <span class="dv">999</span>)</span>
-<span id="cb1-3"><a href="#cb1-3"></a></span>
-<span id="cb1-4"><a href="#cb1-4"></a>df <span class="ot">&lt;-</span> </span>
-<span id="cb1-5"><a href="#cb1-5"></a>  <span class="fu">read.csv</span>(<span class="st">"input.csv"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-6"><a href="#cb1-6"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
-<span id="cb1-7"><a href="#cb1-7"></a>      tidyselect<span class="sc">::</span><span class="fu">matches</span>(<span class="st">'child[2-4]C'</span>), </span>
-<span id="cb1-8"><a href="#cb1-8"></a>      \(x) <span class="fu">ifelse</span>(<span class="fu">as.character</span>(x) <span class="sc">==</span> <span class="st">" "</span>, <span class="cn">NA</span>, x)</span>
-<span id="cb1-9"><a href="#cb1-9"></a>  ))</span>
-<span id="cb1-10"><a href="#cb1-10"></a></span>
-<span id="cb1-11"><a href="#cb1-11"></a>df<span class="sc">$</span>child2C[<span class="fu">as.character</span>(df<span class="sc">$</span>child2C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb1-12"><a href="#cb1-12"></a>df<span class="sc">$</span>child3C[<span class="fu">as.character</span>(df<span class="sc">$</span>child3C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb1-13"><a href="#cb1-13"></a>df<span class="sc">$</span>child4C[<span class="fu">as.character</span>(df<span class="sc">$</span>child4C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(mistlecode)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: cheapr</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: cipheR</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: data.table</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: dplyr</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'dplyr'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:data.table':
+
+    between, first, last</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:stats':
+
+    filter, lag</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:base':
+
+    intersect, setdiff, setequal, union</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: pacman</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: purrr</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'purrr'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:data.table':
+
+    transpose</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: slider</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: stringr</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: tidyverse</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ forcats   1.0.0     ✔ readr     2.1.5
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ forcats::as_factor() masks cheapr::as_factor()
+✖ dplyr::between()     masks data.table::between()
+✖ dplyr::filter()      masks stats::filter()
+✖ dplyr::first()       masks data.table::first()
+✖ lubridate::hour()    masks data.table::hour()
+✖ lubridate::isoweek() masks data.table::isoweek()
+✖ dplyr::lag()         masks stats::lag()
+✖ dplyr::last()        masks data.table::last()
+✖ lubridate::mday()    masks data.table::mday()
+✖ lubridate::minute()  masks data.table::minute()
+✖ lubridate::month()   masks data.table::month()
+✖ lubridate::quarter() masks data.table::quarter()
+✖ lubridate::second()  masks data.table::second()
+✖ purrr::transpose()   masks data.table::transpose()
+✖ lubridate::wday()    masks data.table::wday()
+✖ lubridate::week()    masks data.table::week()
+✖ lubridate::yday()    masks data.table::yday()
+✖ lubridate::year()    masks data.table::year()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+Loading required package: glue
+
+Loading required package: rlang
+
+
+Attaching package: 'rlang'
+
+
+The following objects are masked from 'package:purrr':
+
+    flatten, flatten_chr, flatten_dbl, flatten_int, flatten_lgl,
+    flatten_raw, invoke, splice
+
+
+The following object is masked from 'package:data.table':
+
+    :=
+
+
+The following objects are masked from 'package:cheapr':
+
+    is_na, new_list
+
+
+Loading required package: R6
+
+To install `mistlecode` yourself, run `devtools::install_github('guslipkin/mistlecode')`.
+
+Also loading: `cheapr`, `cipheR`, `data.table`, `dplyr`, `purrr`, `slider`, `stringr`, `tidyverse`, `glue`, `rlang`, `R6`
+
+Run `mistlecode::help()` for more details.
+
+
+Attaching package: 'mistlecode'
+
+
+The following object is masked from 'package:utils':
+
+    help</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1"></a><span class="fu">options</span>(<span class="at">scipen =</span> <span class="dv">999</span>)</span>
+<span id="cb18-2"><a href="#cb18-2"></a></span>
+<span id="cb18-3"><a href="#cb18-3"></a>df <span class="ot">&lt;-</span> </span>
+<span id="cb18-4"><a href="#cb18-4"></a>  <span class="fu">read.csv</span>(<span class="st">"input.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb18-6"><a href="#cb18-6"></a>      tidyselect<span class="sc">::</span><span class="fu">matches</span>(<span class="st">'child[2-4]C'</span>), </span>
+<span id="cb18-7"><a href="#cb18-7"></a>      \(x) <span class="fu">ifelse</span>(<span class="fu">as.character</span>(x) <span class="sc">==</span> <span class="st">" "</span>, <span class="cn">NA</span>, x)</span>
+<span id="cb18-8"><a href="#cb18-8"></a>  ))</span>
+<span id="cb18-9"><a href="#cb18-9"></a></span>
+<span id="cb18-10"><a href="#cb18-10"></a>df<span class="sc">$</span>child2C[<span class="fu">as.character</span>(df<span class="sc">$</span>child2C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb18-11"><a href="#cb18-11"></a>df<span class="sc">$</span>child3C[<span class="fu">as.character</span>(df<span class="sc">$</span>child3C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb18-12"><a href="#cb18-12"></a>df<span class="sc">$</span>child4C[<span class="fu">as.character</span>(df<span class="sc">$</span>child4C) <span class="sc">==</span> <span class="st">" "</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <section id="part-1" class="level2"><h2 class="anchored" data-anchor-id="part-1">Part 1</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>longerDF <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">parent =</span> <span class="st">""</span>, <span class="at">nChild =</span> <span class="dv">0</span>, <span class="at">cChild =</span> <span class="st">""</span>)</span>
-<span id="cb2-2"><a href="#cb2-2"></a></span>
-<span id="cb2-3"><a href="#cb2-3"></a><span class="cf">for</span>(col <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">9</span>, <span class="at">by =</span> <span class="dv">2</span>)) {</span>
-<span id="cb2-4"><a href="#cb2-4"></a>  <span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(df)) {</span>
-<span id="cb2-5"><a href="#cb2-5"></a>    <span class="cf">if</span>(<span class="sc">!</span><span class="fu">is.na</span>(df[r,col<span class="dv">-1</span>]))</span>
-<span id="cb2-6"><a href="#cb2-6"></a>      <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>df[r,col<span class="dv">-1</span>]) {</span>
-<span id="cb2-7"><a href="#cb2-7"></a>        longerDF <span class="ot">&lt;-</span> <span class="fu">rbind</span>(longerDF, <span class="fu">data.frame</span>(<span class="at">parent =</span> df[r,<span class="dv">1</span>], </span>
-<span id="cb2-8"><a href="#cb2-8"></a>                                               <span class="at">nChild =</span> df[r,col<span class="dv">-1</span>], </span>
-<span id="cb2-9"><a href="#cb2-9"></a>                                               <span class="at">cChild =</span> df[r,col]))</span>
-<span id="cb2-10"><a href="#cb2-10"></a>    }</span>
-<span id="cb2-11"><a href="#cb2-11"></a>  }</span>
-<span id="cb2-12"><a href="#cb2-12"></a>}</span>
-<span id="cb2-13"><a href="#cb2-13"></a>longerDF <span class="ot">&lt;-</span> longerDF[<span class="sc">-</span><span class="dv">1</span>,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1"></a>longerDF <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">parent =</span> <span class="st">""</span>, <span class="at">nChild =</span> <span class="dv">0</span>, <span class="at">cChild =</span> <span class="st">""</span>)</span>
+<span id="cb19-2"><a href="#cb19-2"></a></span>
+<span id="cb19-3"><a href="#cb19-3"></a><span class="cf">for</span>(col <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">9</span>, <span class="at">by =</span> <span class="dv">2</span>)) {</span>
+<span id="cb19-4"><a href="#cb19-4"></a>  <span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(df)) {</span>
+<span id="cb19-5"><a href="#cb19-5"></a>    <span class="cf">if</span>(<span class="sc">!</span><span class="fu">is.na</span>(df[r,col<span class="dv">-1</span>]))</span>
+<span id="cb19-6"><a href="#cb19-6"></a>      <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>df[r,col<span class="dv">-1</span>]) {</span>
+<span id="cb19-7"><a href="#cb19-7"></a>        longerDF <span class="ot">&lt;-</span> <span class="fu">rbind</span>(longerDF, <span class="fu">data.frame</span>(<span class="at">parent =</span> df[r,<span class="dv">1</span>], </span>
+<span id="cb19-8"><a href="#cb19-8"></a>                                               <span class="at">nChild =</span> df[r,col<span class="dv">-1</span>], </span>
+<span id="cb19-9"><a href="#cb19-9"></a>                                               <span class="at">cChild =</span> df[r,col]))</span>
+<span id="cb19-10"><a href="#cb19-10"></a>    }</span>
+<span id="cb19-11"><a href="#cb19-11"></a>  }</span>
+<span id="cb19-12"><a href="#cb19-12"></a>}</span>
+<span id="cb19-13"><a href="#cb19-13"></a>longerDF <span class="ot">&lt;-</span> longerDF[<span class="sc">-</span><span class="dv">1</span>,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>shinygoldDF <span class="ot">&lt;-</span> </span>
-<span id="cb3-2"><a href="#cb3-2"></a>  longerDF[longerDF<span class="sc">$</span>cChild <span class="sc">==</span> <span class="st">"shiny gold"</span> <span class="sc">|</span> longerDF<span class="sc">$</span>parent <span class="sc">==</span> <span class="st">"shiny gold"</span>,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1"></a>shinygoldDF <span class="ot">&lt;-</span> </span>
+<span id="cb20-2"><a href="#cb20-2"></a>  longerDF[longerDF<span class="sc">$</span>cChild <span class="sc">==</span> <span class="st">"shiny gold"</span> <span class="sc">|</span> longerDF<span class="sc">$</span>parent <span class="sc">==</span> <span class="st">"shiny gold"</span>,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>level <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"shiny gold"</span>)</span>
-<span id="cb4-2"><a href="#cb4-2"></a>oldRows <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a></span>
-<span id="cb4-4"><a href="#cb4-4"></a><span class="cf">while</span>(oldRows <span class="sc">!=</span> <span class="fu">nrow</span>(shinygoldDF)) {</span>
-<span id="cb4-5"><a href="#cb4-5"></a>  oldRows <span class="ot">&lt;-</span> <span class="fu">nrow</span>(shinygoldDF)</span>
-<span id="cb4-6"><a href="#cb4-6"></a>  level <span class="ot">&lt;-</span> <span class="fu">unlist</span>(shinygoldDF<span class="sc">$</span>parent)</span>
-<span id="cb4-7"><a href="#cb4-7"></a>  shinygoldDF <span class="ot">&lt;-</span></span>
-<span id="cb4-8"><a href="#cb4-8"></a>    df[<span class="fu">as.character</span>(df<span class="sc">$</span>parent) <span class="sc">%in%</span> level <span class="sc">|</span></span>
-<span id="cb4-9"><a href="#cb4-9"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child1C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
-<span id="cb4-10"><a href="#cb4-10"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child2C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
-<span id="cb4-11"><a href="#cb4-11"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child3C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
-<span id="cb4-12"><a href="#cb4-12"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child4C) <span class="sc">%in%</span> level, ]</span>
-<span id="cb4-13"><a href="#cb4-13"></a>}</span>
-<span id="cb4-14"><a href="#cb4-14"></a><span class="fu">nrow</span>(shinygoldDF) <span class="sc">-</span> <span class="dv">1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1"></a>level <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"shiny gold"</span>)</span>
+<span id="cb21-2"><a href="#cb21-2"></a>oldRows <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb21-3"><a href="#cb21-3"></a></span>
+<span id="cb21-4"><a href="#cb21-4"></a><span class="cf">while</span>(oldRows <span class="sc">!=</span> <span class="fu">nrow</span>(shinygoldDF)) {</span>
+<span id="cb21-5"><a href="#cb21-5"></a>  oldRows <span class="ot">&lt;-</span> <span class="fu">nrow</span>(shinygoldDF)</span>
+<span id="cb21-6"><a href="#cb21-6"></a>  level <span class="ot">&lt;-</span> <span class="fu">unlist</span>(shinygoldDF<span class="sc">$</span>parent)</span>
+<span id="cb21-7"><a href="#cb21-7"></a>  shinygoldDF <span class="ot">&lt;-</span></span>
+<span id="cb21-8"><a href="#cb21-8"></a>    df[<span class="fu">as.character</span>(df<span class="sc">$</span>parent) <span class="sc">%in%</span> level <span class="sc">|</span></span>
+<span id="cb21-9"><a href="#cb21-9"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child1C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
+<span id="cb21-10"><a href="#cb21-10"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child2C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
+<span id="cb21-11"><a href="#cb21-11"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child3C) <span class="sc">%in%</span> level <span class="sc">|</span></span>
+<span id="cb21-12"><a href="#cb21-12"></a>         <span class="fu">as.character</span>(df<span class="sc">$</span>child4C) <span class="sc">%in%</span> level, ]</span>
+<span id="cb21-13"><a href="#cb21-13"></a>}</span>
+<span id="cb21-14"><a href="#cb21-14"></a><span class="fu">nrow</span>(shinygoldDF) <span class="sc">-</span> <span class="dv">1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 164</code></pre>
 </div>
@@ -226,27 +346,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
 <p>Holy crap. I actually did it. I had some help from ChatGPT because I really struggle with recursion like this where it can’t just be a for loop (and even with the help it took four years…). I think the key point for me here is that I really like to do early returns, and you can’t. The return must be at the bottom and explicit. I also tried really hard not to use a <code>for</code> loop, but that makes it a lot harder and more confusing to iterate through everything. I’m hoping I can learn from this and apply it to future recursion problems.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a>df <span class="ot">&lt;-</span></span>
-<span id="cb6-2"><a href="#cb6-2"></a>  <span class="st">'input.txt'</span> <span class="sc">|&gt;</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb6-4"><a href="#cb6-4"></a>  stringr<span class="sc">::</span><span class="fu">str_replace_all</span>(<span class="st">' bags contain '</span>, <span class="st">','</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-5"><a href="#cb6-5"></a>  stringr<span class="sc">::</span><span class="fu">str_remove_all</span>(<span class="st">'(bags?[</span><span class="sc">\\</span><span class="st">. ]?)'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-6"><a href="#cb6-6"></a>  stringr<span class="sc">::</span><span class="fu">str_split</span>(<span class="st">' ?, ?'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-7"><a href="#cb6-7"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(\(x) {</span>
-<span id="cb6-8"><a href="#cb6-8"></a>    x <span class="ot">&lt;-</span></span>
-<span id="cb6-9"><a href="#cb6-9"></a>      x <span class="sc">|&gt;</span></span>
-<span id="cb6-10"><a href="#cb6-10"></a>      stringr<span class="sc">::</span><span class="fu">str_match</span>(<span class="st">'([0-9]*) ?([a-z]+ [a-z]+)'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-11"><a href="#cb6-11"></a>      tibble<span class="sc">::</span><span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-12"><a href="#cb6-12"></a>      dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-13"><a href="#cb6-13"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="st">'V2'</span> <span class="ot">=</span> <span class="fu">as.integer</span>(.data<span class="sc">$</span>V2))</span>
-<span id="cb6-14"><a href="#cb6-14"></a>    x <span class="sc">|&gt;</span></span>
-<span id="cb6-15"><a href="#cb6-15"></a>      dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(.data<span class="sc">$</span>V2)) <span class="sc">|&gt;</span></span>
-<span id="cb6-16"><a href="#cb6-16"></a>      tidyr<span class="sc">::</span><span class="fu">uncount</span>(<span class="at">weights =</span> .data<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
-<span id="cb6-17"><a href="#cb6-17"></a>      dplyr<span class="sc">::</span><span class="fu">pull</span>(.data<span class="sc">$</span>V3) <span class="sc">|&gt;</span></span>
-<span id="cb6-18"><a href="#cb6-18"></a>      <span class="fu">list</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-19"><a href="#cb6-19"></a>      <span class="fu">setNames</span>(x<span class="sc">$</span>V3[<span class="dv">1</span>])</span>
-<span id="cb6-20"><a href="#cb6-20"></a>  }) <span class="sc">|&gt;</span></span>
-<span id="cb6-21"><a href="#cb6-21"></a>  <span class="fu">unlist</span>(<span class="at">recursive =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1"></a>df <span class="ot">&lt;-</span></span>
+<span id="cb23-2"><a href="#cb23-2"></a>  <span class="st">'input.txt'</span> <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb23-4"><a href="#cb23-4"></a>  stringr<span class="sc">::</span><span class="fu">str_replace_all</span>(<span class="st">' bags contain '</span>, <span class="st">','</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5"></a>  stringr<span class="sc">::</span><span class="fu">str_remove_all</span>(<span class="st">'(bags?[</span><span class="sc">\\</span><span class="st">. ]?)'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-6"><a href="#cb23-6"></a>  stringr<span class="sc">::</span><span class="fu">str_split</span>(<span class="st">' ?, ?'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(\(x) {</span>
+<span id="cb23-8"><a href="#cb23-8"></a>    x <span class="ot">&lt;-</span></span>
+<span id="cb23-9"><a href="#cb23-9"></a>      x <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10"></a>      stringr<span class="sc">::</span><span class="fu">str_match</span>(<span class="st">'([0-9]*) ?([a-z]+ [a-z]+)'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-11"><a href="#cb23-11"></a>      tibble<span class="sc">::</span><span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-12"><a href="#cb23-12"></a>      dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-13"><a href="#cb23-13"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="st">'V2'</span> <span class="ot">=</span> <span class="fu">as.integer</span>(.data<span class="sc">$</span>V2))</span>
+<span id="cb23-14"><a href="#cb23-14"></a>    x <span class="sc">|&gt;</span></span>
+<span id="cb23-15"><a href="#cb23-15"></a>      dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(.data<span class="sc">$</span>V2)) <span class="sc">|&gt;</span></span>
+<span id="cb23-16"><a href="#cb23-16"></a>      tidyr<span class="sc">::</span><span class="fu">uncount</span>(<span class="at">weights =</span> .data<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
+<span id="cb23-17"><a href="#cb23-17"></a>      dplyr<span class="sc">::</span><span class="fu">pull</span>(.data<span class="sc">$</span>V3) <span class="sc">|&gt;</span></span>
+<span id="cb23-18"><a href="#cb23-18"></a>      <span class="fu">list</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-19"><a href="#cb23-19"></a>      <span class="fu">setNames</span>(x<span class="sc">$</span>V3[<span class="dv">1</span>])</span>
+<span id="cb23-20"><a href="#cb23-20"></a>  }) <span class="sc">|&gt;</span></span>
+<span id="cb23-21"><a href="#cb23-21"></a>  <span class="fu">unlist</span>(<span class="at">recursive =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: The `x` argument of `as_tibble.matrix()` must have unique column names if
 `.name_repair` is omitted as of tibble 2.0.0.
@@ -254,22 +374,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>dig <span class="ot">&lt;-</span> <span class="cf">function</span>(df, bag, <span class="at">bags =</span> <span class="fu">c</span>()) {</span>
-<span id="cb8-2"><a href="#cb8-2"></a>  contents <span class="ot">&lt;-</span> </span>
-<span id="cb8-3"><a href="#cb8-3"></a>    df[bag] <span class="sc">|&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5"></a>    <span class="fu">unname</span>()</span>
-<span id="cb8-6"><a href="#cb8-6"></a>  bags <span class="ot">&lt;-</span> <span class="fu">c</span>(bags, bag)</span>
-<span id="cb8-7"><a href="#cb8-7"></a>  <span class="cf">if</span> (<span class="fu">length</span>(contents) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(bags)</span>
-<span id="cb8-8"><a href="#cb8-8"></a>  <span class="cf">for</span> (bag <span class="cf">in</span> contents) {</span>
-<span id="cb8-9"><a href="#cb8-9"></a>    bags <span class="ot">&lt;-</span> <span class="fu">dig</span>(df, bag, bags)</span>
-<span id="cb8-10"><a href="#cb8-10"></a>  }</span>
-<span id="cb8-11"><a href="#cb8-11"></a>  <span class="fu">return</span>(bags)</span>
-<span id="cb8-12"><a href="#cb8-12"></a>}</span>
-<span id="cb8-13"><a href="#cb8-13"></a>df <span class="sc">|&gt;</span></span>
-<span id="cb8-14"><a href="#cb8-14"></a>  <span class="fu">dig</span>(<span class="st">'shiny gold'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-15"><a href="#cb8-15"></a>  <span class="fu">tail</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-16"><a href="#cb8-16"></a>  <span class="fu">length</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1"></a>dig <span class="ot">&lt;-</span> <span class="cf">function</span>(df, bag, <span class="at">bags =</span> <span class="fu">c</span>()) {</span>
+<span id="cb25-2"><a href="#cb25-2"></a>  contents <span class="ot">&lt;-</span> </span>
+<span id="cb25-3"><a href="#cb25-3"></a>    df[bag] <span class="sc">|&gt;</span></span>
+<span id="cb25-4"><a href="#cb25-4"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb25-5"><a href="#cb25-5"></a>    <span class="fu">unname</span>()</span>
+<span id="cb25-6"><a href="#cb25-6"></a>  bags <span class="ot">&lt;-</span> <span class="fu">c</span>(bags, bag)</span>
+<span id="cb25-7"><a href="#cb25-7"></a>  <span class="cf">if</span> (<span class="fu">length</span>(contents) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(bags)</span>
+<span id="cb25-8"><a href="#cb25-8"></a>  <span class="cf">for</span> (bag <span class="cf">in</span> contents) {</span>
+<span id="cb25-9"><a href="#cb25-9"></a>    bags <span class="ot">&lt;-</span> <span class="fu">dig</span>(df, bag, bags)</span>
+<span id="cb25-10"><a href="#cb25-10"></a>  }</span>
+<span id="cb25-11"><a href="#cb25-11"></a>  <span class="fu">return</span>(bags)</span>
+<span id="cb25-12"><a href="#cb25-12"></a>}</span>
+<span id="cb25-13"><a href="#cb25-13"></a>df <span class="sc">|&gt;</span></span>
+<span id="cb25-14"><a href="#cb25-14"></a>  <span class="fu">dig</span>(<span class="st">'shiny gold'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-15"><a href="#cb25-15"></a>  <span class="fu">tail</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-16"><a href="#cb25-16"></a>  <span class="fu">length</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 7872</code></pre>
 </div>

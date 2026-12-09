@@ -180,86 +180,83 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="part-1" class="level2"><h2 class="anchored" data-anchor-id="part-1">Part 1</h2>
 <p>My first attempt I just kinda hoped I wouldn’t need recursion. It was silly, but a guy can dream. My next idea was to just create the file system and so that’s what I did. Rather than making the files the size it says, I just filled them with one line holding the size so that I could read it in later. Getting the instructions fleshed out wasn’t too bad. It reminds me a lot of my <a href="https://guslipkin.me/presentations/cat_simulator_2019">Cat Simulator 2019</a> project from Intro to UNIX.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">dir.create</span>(<span class="st">"here_we_go"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in dir.create("here_we_go"): 'here_we_go' already exists</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="fu">setwd</span>(<span class="fu">paste0</span>(wd, <span class="st">"/here_we_go"</span>))</span>
-<span id="cb5-2"><a href="#cb5-2"></a></span>
-<span id="cb5-3"><a href="#cb5-3"></a><span class="fu">invisible</span>(<span class="fu">sapply</span>(dt, \(x) {</span>
-<span id="cb5-4"><a href="#cb5-4"></a>  <span class="cf">if</span>(<span class="fu">grepl</span>(<span class="st">"dir "</span>, x)) {</span>
-<span id="cb5-5"><a href="#cb5-5"></a>    d <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"dir "</span>)</span>
-<span id="cb5-6"><a href="#cb5-6"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(d)) { <span class="fu">dir.create</span>(d) }</span>
-<span id="cb5-7"><a href="#cb5-7"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"[0-9]+"</span>, x)) {</span>
-<span id="cb5-8"><a href="#cb5-8"></a>    f <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="fu">str_remove_all</span>(x, <span class="st">"[0-9 </span><span class="sc">\\</span><span class="st">.]"</span>), <span class="st">".txt"</span>)</span>
-<span id="cb5-9"><a href="#cb5-9"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(f)) {</span>
-<span id="cb5-10"><a href="#cb5-10"></a>      f <span class="ot">&lt;-</span> <span class="fu">file</span>(f)</span>
-<span id="cb5-11"><a href="#cb5-11"></a>      content <span class="ot">&lt;-</span></span>
-<span id="cb5-12"><a href="#cb5-12"></a>        <span class="fu">paste0</span>(<span class="fu">as.numeric</span>(<span class="fu">paste0</span>(</span>
-<span id="cb5-13"><a href="#cb5-13"></a>          <span class="fu">str_extract_all</span>(x, <span class="st">"</span><span class="sc">\\</span><span class="st">d"</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>), <span class="at">collapse =</span> <span class="st">""</span></span>
-<span id="cb5-14"><a href="#cb5-14"></a>        )), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb5-15"><a href="#cb5-15"></a>      <span class="fu">cat</span>(content, <span class="at">file =</span> f)</span>
-<span id="cb5-16"><a href="#cb5-16"></a>      <span class="fu">close</span>(f)</span>
-<span id="cb5-17"><a href="#cb5-17"></a>    }</span>
-<span id="cb5-18"><a href="#cb5-18"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd </span><span class="sc">\\</span><span class="st">.</span><span class="sc">\\</span><span class="st">."</span>, x)) {</span>
-<span id="cb5-19"><a href="#cb5-19"></a>    <span class="fu">setwd</span>(<span class="st">"../"</span>)</span>
-<span id="cb5-20"><a href="#cb5-20"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd </span><span class="sc">\\</span><span class="st">w"</span>, x)) {</span>
-<span id="cb5-21"><a href="#cb5-21"></a>    d <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"</span><span class="sc">\\</span><span class="st">$ cd "</span>)</span>
-<span id="cb5-22"><a href="#cb5-22"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(d)) { <span class="fu">dir.create</span>(d) }</span>
-<span id="cb5-23"><a href="#cb5-23"></a>    <span class="fu">setwd</span>(d)</span>
-<span id="cb5-24"><a href="#cb5-24"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd /"</span>, x)) {</span>
-<span id="cb5-25"><a href="#cb5-25"></a>    <span class="fu">setwd</span>(<span class="fu">paste0</span>(wd, <span class="st">"/here_we_go"</span>)) </span>
-<span id="cb5-26"><a href="#cb5-26"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ ls|</span><span class="sc">\\</span><span class="st">$ cd /"</span>, x)) { <span class="fu">print</span>(x) }</span>
-<span id="cb5-27"><a href="#cb5-27"></a>}))</span>
-<span id="cb5-28"><a href="#cb5-28"></a><span class="fu">setwd</span>(wd)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">dir.create</span>(<span class="st">"here_we_go"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2"></a><span class="fu">setwd</span>(<span class="fu">paste0</span>(wd, <span class="st">"/here_we_go"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3"></a></span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="fu">invisible</span>(<span class="fu">sapply</span>(dt, \(x) {</span>
+<span id="cb3-5"><a href="#cb3-5"></a>  <span class="cf">if</span>(<span class="fu">grepl</span>(<span class="st">"dir "</span>, x)) {</span>
+<span id="cb3-6"><a href="#cb3-6"></a>    d <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"dir "</span>)</span>
+<span id="cb3-7"><a href="#cb3-7"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(d)) { <span class="fu">dir.create</span>(d) }</span>
+<span id="cb3-8"><a href="#cb3-8"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"[0-9]+"</span>, x)) {</span>
+<span id="cb3-9"><a href="#cb3-9"></a>    f <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="fu">str_remove_all</span>(x, <span class="st">"[0-9 </span><span class="sc">\\</span><span class="st">.]"</span>), <span class="st">".txt"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(f)) {</span>
+<span id="cb3-11"><a href="#cb3-11"></a>      f <span class="ot">&lt;-</span> <span class="fu">file</span>(f)</span>
+<span id="cb3-12"><a href="#cb3-12"></a>      content <span class="ot">&lt;-</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>        <span class="fu">paste0</span>(<span class="fu">as.numeric</span>(<span class="fu">paste0</span>(</span>
+<span id="cb3-14"><a href="#cb3-14"></a>          <span class="fu">str_extract_all</span>(x, <span class="st">"</span><span class="sc">\\</span><span class="st">d"</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>), <span class="at">collapse =</span> <span class="st">""</span></span>
+<span id="cb3-15"><a href="#cb3-15"></a>        )), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16"></a>      <span class="fu">cat</span>(content, <span class="at">file =</span> f)</span>
+<span id="cb3-17"><a href="#cb3-17"></a>      <span class="fu">close</span>(f)</span>
+<span id="cb3-18"><a href="#cb3-18"></a>    }</span>
+<span id="cb3-19"><a href="#cb3-19"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd </span><span class="sc">\\</span><span class="st">.</span><span class="sc">\\</span><span class="st">."</span>, x)) {</span>
+<span id="cb3-20"><a href="#cb3-20"></a>    <span class="fu">setwd</span>(<span class="st">"../"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd </span><span class="sc">\\</span><span class="st">w"</span>, x)) {</span>
+<span id="cb3-22"><a href="#cb3-22"></a>    d <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"</span><span class="sc">\\</span><span class="st">$ cd "</span>)</span>
+<span id="cb3-23"><a href="#cb3-23"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(d)) { <span class="fu">dir.create</span>(d) }</span>
+<span id="cb3-24"><a href="#cb3-24"></a>    <span class="fu">setwd</span>(d)</span>
+<span id="cb3-25"><a href="#cb3-25"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ cd /"</span>, x)) {</span>
+<span id="cb3-26"><a href="#cb3-26"></a>    <span class="fu">setwd</span>(<span class="fu">paste0</span>(wd, <span class="st">"/here_we_go"</span>)) </span>
+<span id="cb3-27"><a href="#cb3-27"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">$ ls|</span><span class="sc">\\</span><span class="st">$ cd /"</span>, x)) { <span class="fu">print</span>(x) }</span>
+<span id="cb3-28"><a href="#cb3-28"></a>}))</span>
+<span id="cb3-29"><a href="#cb3-29"></a><span class="fu">setwd</span>(wd)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Getting this bit working was a pain, but I’m really pleased with it. I had it working on the test input for a while before the real input which was excruciating, but I eventually tracked the problem down to my regex where I remove any file paths. In my earlier step where I repeated file paths then unlisted, any duplicates are assigned a trailing number. In the test input, this number was never more than one digit. In my regex, I was only looking for one digit and so any paths with no digits or more than one digit were missed. With that out of the way, it still doesn’t work. Eventually I realized I was collapsing my paths backwards so all my folder sizes were reversed. Fixing that eventually got me where I needed to be.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a>v <span class="ot">&lt;-</span> </span>
-<span id="cb6-2"><a href="#cb6-2"></a><span class="fu">paste0</span>(<span class="st">"here_we_go/"</span>, <span class="fu">list.files</span>(<span class="st">"here_we_go"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a>  <span class="fu">sapply</span>(\(x) {</span>
-<span id="cb6-4"><a href="#cb6-4"></a>    count <span class="ot">&lt;-</span> <span class="fu">str_count</span>(x, <span class="st">"/"</span>) <span class="sc">-</span> <span class="dv">1</span></span>
-<span id="cb6-5"><a href="#cb6-5"></a>    count <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(count <span class="sc">==</span> <span class="dv">0</span>, <span class="dv">1</span>, count)</span>
-<span id="cb6-6"><a href="#cb6-6"></a>    <span class="fu">rep</span>(x, count)</span>
-<span id="cb6-7"><a href="#cb6-7"></a>  }) </span>
-<span id="cb6-8"><a href="#cb6-8"></a>paths <span class="ot">&lt;-</span></span>
-<span id="cb6-9"><a href="#cb6-9"></a>  v <span class="sc">|&gt;</span></span>
-<span id="cb6-10"><a href="#cb6-10"></a>  <span class="fu">lapply</span>(\(x) {</span>
-<span id="cb6-11"><a href="#cb6-11"></a>    xx <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"here_we_go/"</span>)</span>
-<span id="cb6-12"><a href="#cb6-12"></a>    <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span>(<span class="fu">length</span>(x) <span class="sc">-</span> <span class="dv">1</span>), \(x) {</span>
-<span id="cb6-13"><a href="#cb6-13"></a>      <span class="cf">if</span> (x <span class="sc">==</span> <span class="dv">0</span>) { <span class="fu">return</span>(xx) }</span>
-<span id="cb6-14"><a href="#cb6-14"></a>      m <span class="ot">&lt;-</span> <span class="fu">str_split</span>(xx, <span class="st">"/"</span>)[[<span class="dv">1</span>]]</span>
-<span id="cb6-15"><a href="#cb6-15"></a>      m <span class="ot">&lt;-</span> m[<span class="sc">-</span>(<span class="fu">length</span>(m) <span class="sc">-</span> (<span class="dv">1</span><span class="sc">:</span>x))]</span>
-<span id="cb6-16"><a href="#cb6-16"></a>      m <span class="ot">&lt;-</span> <span class="fu">paste0</span>(m, <span class="at">collapse =</span> <span class="st">"/"</span>)</span>
-<span id="cb6-17"><a href="#cb6-17"></a>      <span class="fu">return</span>(m)</span>
-<span id="cb6-18"><a href="#cb6-18"></a>    }) <span class="sc">|&gt;</span></span>
-<span id="cb6-19"><a href="#cb6-19"></a>      <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-20"><a href="#cb6-20"></a>      <span class="fu">unique</span>()</span>
-<span id="cb6-21"><a href="#cb6-21"></a>  }) <span class="sc">|&gt;</span></span>
-<span id="cb6-22"><a href="#cb6-22"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-23"><a href="#cb6-23"></a>  <span class="fu">unname</span>()</span>
-<span id="cb6-24"><a href="#cb6-24"></a></span>
-<span id="cb6-25"><a href="#cb6-25"></a>files <span class="ot">&lt;-</span> </span>
-<span id="cb6-26"><a href="#cb6-26"></a>  v <span class="sc">|&gt;</span></span>
-<span id="cb6-27"><a href="#cb6-27"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-28"><a href="#cb6-28"></a>  <span class="fu">sapply</span>(\(x) {</span>
-<span id="cb6-29"><a href="#cb6-29"></a>    x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">readLines</span>(x))</span>
-<span id="cb6-30"><a href="#cb6-30"></a>  }) <span class="sc">|&gt;</span></span>
-<span id="cb6-31"><a href="#cb6-31"></a>  <span class="fu">data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-32"><a href="#cb6-32"></a>  <span class="fu">rownames_to_column</span>(<span class="at">var =</span> <span class="st">"path"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-33"><a href="#cb6-33"></a>  <span class="st">`</span><span class="at">colnames&lt;-</span><span class="st">`</span>(<span class="fu">c</span>(<span class="st">"full_path"</span>, <span class="st">"size"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb6-34"><a href="#cb6-34"></a>  <span class="fu">cbind</span>(paths) <span class="sc">|&gt;</span></span>
-<span id="cb6-35"><a href="#cb6-35"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_remove</span>(paths, <span class="st">"/</span><span class="sc">\\</span><span class="st">w*</span><span class="sc">\\</span><span class="st">.txt</span><span class="sc">\\</span><span class="st">d*"</span>))</span>
-<span id="cb6-36"><a href="#cb6-36"></a>  <span class="co"># filter(grepl("\\.txt", path)) |&gt;</span></span>
-<span id="cb6-37"><a href="#cb6-37"></a>  <span class="co"># mutate(path = str_remove(path, "/\\w*\\.txt[0-9]?"))</span></span>
-<span id="cb6-38"><a href="#cb6-38"></a>files <span class="sc">|&gt;</span></span>
-<span id="cb6-39"><a href="#cb6-39"></a>  <span class="fu">group_by</span>(path) <span class="sc">|&gt;</span></span>
-<span id="cb6-40"><a href="#cb6-40"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size)) <span class="sc">|&gt;</span></span>
-<span id="cb6-41"><a href="#cb6-41"></a>    <span class="fu">arrange</span>(path, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-42"><a href="#cb6-42"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-43"><a href="#cb6-43"></a>  <span class="fu">filter</span>(size <span class="sc">&lt;=</span> <span class="dv">100000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-44"><a href="#cb6-44"></a>  <span class="fu">pull</span>(size) <span class="sc">|&gt;</span></span>
-<span id="cb6-45"><a href="#cb6-45"></a>  <span class="fu">sum</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>v <span class="ot">&lt;-</span> </span>
+<span id="cb4-2"><a href="#cb4-2"></a><span class="fu">paste0</span>(<span class="st">"here_we_go/"</span>, <span class="fu">list.files</span>(<span class="st">"here_we_go"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3"></a>  <span class="fu">sapply</span>(\(x) {</span>
+<span id="cb4-4"><a href="#cb4-4"></a>    count <span class="ot">&lt;-</span> <span class="fu">str_count</span>(x, <span class="st">"/"</span>) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb4-5"><a href="#cb4-5"></a>    count <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(count <span class="sc">==</span> <span class="dv">0</span>, <span class="dv">1</span>, count)</span>
+<span id="cb4-6"><a href="#cb4-6"></a>    <span class="fu">rep</span>(x, count)</span>
+<span id="cb4-7"><a href="#cb4-7"></a>  }) </span>
+<span id="cb4-8"><a href="#cb4-8"></a>paths <span class="ot">&lt;-</span></span>
+<span id="cb4-9"><a href="#cb4-9"></a>  v <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10"></a>  <span class="fu">lapply</span>(\(x) {</span>
+<span id="cb4-11"><a href="#cb4-11"></a>    xx <span class="ot">&lt;-</span> <span class="fu">str_remove</span>(x, <span class="st">"here_we_go/"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12"></a>    <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span>(<span class="fu">length</span>(x) <span class="sc">-</span> <span class="dv">1</span>), \(x) {</span>
+<span id="cb4-13"><a href="#cb4-13"></a>      <span class="cf">if</span> (x <span class="sc">==</span> <span class="dv">0</span>) { <span class="fu">return</span>(xx) }</span>
+<span id="cb4-14"><a href="#cb4-14"></a>      m <span class="ot">&lt;-</span> <span class="fu">str_split</span>(xx, <span class="st">"/"</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb4-15"><a href="#cb4-15"></a>      m <span class="ot">&lt;-</span> m[<span class="sc">-</span>(<span class="fu">length</span>(m) <span class="sc">-</span> (<span class="dv">1</span><span class="sc">:</span>x))]</span>
+<span id="cb4-16"><a href="#cb4-16"></a>      m <span class="ot">&lt;-</span> <span class="fu">paste0</span>(m, <span class="at">collapse =</span> <span class="st">"/"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17"></a>      <span class="fu">return</span>(m)</span>
+<span id="cb4-18"><a href="#cb4-18"></a>    }) <span class="sc">|&gt;</span></span>
+<span id="cb4-19"><a href="#cb4-19"></a>      <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-20"><a href="#cb4-20"></a>      <span class="fu">unique</span>()</span>
+<span id="cb4-21"><a href="#cb4-21"></a>  }) <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-23"><a href="#cb4-23"></a>  <span class="fu">unname</span>()</span>
+<span id="cb4-24"><a href="#cb4-24"></a></span>
+<span id="cb4-25"><a href="#cb4-25"></a>files <span class="ot">&lt;-</span> </span>
+<span id="cb4-26"><a href="#cb4-26"></a>  v <span class="sc">|&gt;</span></span>
+<span id="cb4-27"><a href="#cb4-27"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-28"><a href="#cb4-28"></a>  <span class="fu">sapply</span>(\(x) {</span>
+<span id="cb4-29"><a href="#cb4-29"></a>    x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">readLines</span>(x))</span>
+<span id="cb4-30"><a href="#cb4-30"></a>  }) <span class="sc">|&gt;</span></span>
+<span id="cb4-31"><a href="#cb4-31"></a>  <span class="fu">data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-32"><a href="#cb4-32"></a>  <span class="fu">rownames_to_column</span>(<span class="at">var =</span> <span class="st">"path"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-33"><a href="#cb4-33"></a>  <span class="st">`</span><span class="at">colnames&lt;-</span><span class="st">`</span>(<span class="fu">c</span>(<span class="st">"full_path"</span>, <span class="st">"size"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-34"><a href="#cb4-34"></a>  <span class="fu">cbind</span>(paths) <span class="sc">|&gt;</span></span>
+<span id="cb4-35"><a href="#cb4-35"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_remove</span>(paths, <span class="st">"/</span><span class="sc">\\</span><span class="st">w*</span><span class="sc">\\</span><span class="st">.txt</span><span class="sc">\\</span><span class="st">d*"</span>))</span>
+<span id="cb4-36"><a href="#cb4-36"></a>  <span class="co"># filter(grepl("\\.txt", path)) |&gt;</span></span>
+<span id="cb4-37"><a href="#cb4-37"></a>  <span class="co"># mutate(path = str_remove(path, "/\\w*\\.txt[0-9]?"))</span></span>
+<span id="cb4-38"><a href="#cb4-38"></a>files <span class="sc">|&gt;</span></span>
+<span id="cb4-39"><a href="#cb4-39"></a>  <span class="fu">group_by</span>(path) <span class="sc">|&gt;</span></span>
+<span id="cb4-40"><a href="#cb4-40"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size)) <span class="sc">|&gt;</span></span>
+<span id="cb4-41"><a href="#cb4-41"></a>    <span class="fu">arrange</span>(path, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-42"><a href="#cb4-42"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-43"><a href="#cb4-43"></a>  <span class="fu">filter</span>(size <span class="sc">&lt;=</span> <span class="dv">100000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-44"><a href="#cb4-44"></a>  <span class="fu">pull</span>(size) <span class="sc">|&gt;</span></span>
+<span id="cb4-45"><a href="#cb4-45"></a>  <span class="fu">sum</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1297683</code></pre>
 </div>
@@ -267,29 +264,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
 <p>This wasn’t too bad. Just took a bit to make the changes needed from part 1. I was briefly stuck when just grouping by path in the second pipeline, but adding the level grouping took care of it and I was good to go!</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>f <span class="ot">&lt;-</span> </span>
-<span id="cb8-2"><a href="#cb8-2"></a>  files <span class="sc">|&gt;</span></span>
-<span id="cb8-3"><a href="#cb8-3"></a>  <span class="fu">select</span>(paths, size) <span class="sc">|&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_remove</span>(paths, <span class="st">"/</span><span class="sc">\\</span><span class="st">w*</span><span class="sc">\\</span><span class="st">.txt</span><span class="sc">\\</span><span class="st">d*"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5"></a>  <span class="fu">select</span>(<span class="sc">-</span>paths) <span class="sc">|&gt;</span></span>
-<span id="cb8-6"><a href="#cb8-6"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-7"><a href="#cb8-7"></a>  <span class="fu">group_by</span>(path) <span class="sc">|&gt;</span></span>
-<span id="cb8-8"><a href="#cb8-8"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size)) <span class="sc">|&gt;</span></span>
-<span id="cb8-9"><a href="#cb8-9"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-10"><a href="#cb8-10"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">str_count</span>(path, <span class="st">"/"</span>))</span>
-<span id="cb8-11"><a href="#cb8-11"></a>home <span class="ot">&lt;-</span> <span class="fu">sum</span>(f<span class="sc">$</span>size[f<span class="sc">$</span>level <span class="sc">==</span> <span class="dv">0</span>])</span>
-<span id="cb8-12"><a href="#cb8-12"></a></span>
-<span id="cb8-13"><a href="#cb8-13"></a>f <span class="sc">|&gt;</span></span>
-<span id="cb8-14"><a href="#cb8-14"></a>  <span class="fu">group_by</span>(path, level) <span class="sc">|&gt;</span></span>
-<span id="cb8-15"><a href="#cb8-15"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size), <span class="at">.groups =</span> <span class="st">"keep"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-16"><a href="#cb8-16"></a>    <span class="fu">arrange</span>(path, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-17"><a href="#cb8-17"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-18"><a href="#cb8-18"></a>  <span class="fu">mutate</span>(<span class="at">free =</span> <span class="dv">70000000</span> <span class="sc">-</span> home,</span>
-<span id="cb8-19"><a href="#cb8-19"></a>         <span class="at">sort =</span> size <span class="sc">+</span> free) <span class="sc">|&gt;</span></span>
-<span id="cb8-20"><a href="#cb8-20"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(sort), size) <span class="sc">|&gt;</span></span>
-<span id="cb8-21"><a href="#cb8-21"></a>  <span class="fu">filter</span>(sort <span class="sc">&gt;</span> <span class="dv">30000000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-22"><a href="#cb8-22"></a>  <span class="fu">tail</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-23"><a href="#cb8-23"></a>  <span class="fu">pull</span>(size)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a>f <span class="ot">&lt;-</span> </span>
+<span id="cb6-2"><a href="#cb6-2"></a>  files <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3"></a>  <span class="fu">select</span>(paths, size) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_remove</span>(paths, <span class="st">"/</span><span class="sc">\\</span><span class="st">w*</span><span class="sc">\\</span><span class="st">.txt</span><span class="sc">\\</span><span class="st">d*"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5"></a>  <span class="fu">select</span>(<span class="sc">-</span>paths) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a>  <span class="fu">group_by</span>(path) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size)) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">str_count</span>(path, <span class="st">"/"</span>))</span>
+<span id="cb6-11"><a href="#cb6-11"></a>home <span class="ot">&lt;-</span> <span class="fu">sum</span>(f<span class="sc">$</span>size[f<span class="sc">$</span>level <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-12"><a href="#cb6-12"></a></span>
+<span id="cb6-13"><a href="#cb6-13"></a>f <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14"></a>  <span class="fu">group_by</span>(path, level) <span class="sc">|&gt;</span></span>
+<span id="cb6-15"><a href="#cb6-15"></a>    <span class="fu">summarise</span>(<span class="at">size =</span> <span class="fu">sum</span>(size), <span class="at">.groups =</span> <span class="st">"keep"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-16"><a href="#cb6-16"></a>    <span class="fu">arrange</span>(path, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-17"><a href="#cb6-17"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18"></a>  <span class="fu">mutate</span>(<span class="at">free =</span> <span class="dv">70000000</span> <span class="sc">-</span> home,</span>
+<span id="cb6-19"><a href="#cb6-19"></a>         <span class="at">sort =</span> size <span class="sc">+</span> free) <span class="sc">|&gt;</span></span>
+<span id="cb6-20"><a href="#cb6-20"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(sort), size) <span class="sc">|&gt;</span></span>
+<span id="cb6-21"><a href="#cb6-21"></a>  <span class="fu">filter</span>(sort <span class="sc">&gt;</span> <span class="dv">30000000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-22"><a href="#cb6-22"></a>  <span class="fu">tail</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23"></a>  <span class="fu">pull</span>(size)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 5756764</code></pre>
 </div>

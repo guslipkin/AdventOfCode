@@ -1,0 +1,15 @@
+{
+  "hash": "b07705ccf21a075e3ad65cf3792f4116",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Duet\"\nformat: html\ndate: \"2017-12-18\"\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\ndt <- readLines(\"input.txt\")\n```\n:::\n\n\n\n## Part 1\n\nLast bit of dumb stuff with `self$try_numeric()` but it works. I need to add something in to the actual program to fix this...\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\nregisters <-\n  dt |>\n  str_extract(\" ([a-z]) \") |>\n  unique() |>\n  str_remove_all(\" \") |>\n  purrr::discard(is.na) |>\n  sort()\nregisters <- \n  rep(0L, length(registers)) |>\n  as.list() |>\n  `names<-`(registers)\nregisters$last_sound <- 0L\n\nfunctions <- list(\n  \"snd\" = \\(x, y) {\n    self$last_sound <- self[[x]]\n    private$.inc()\n  },\n  \"set\" = \\(x, y) {\n    y <- self$val_or_index(y)\n    self[[x]] <- y\n    private$.inc()\n  },\n  \"add\" = \\(x, y) {\n    y <- self$val_or_index(y)\n    self[[x]] <- self[[x]] + y\n    private$.inc()\n  },\n  \"mul\" = \\(x, y) {\n    y <- self$val_or_index(y)\n    self[[x]] <- self[[x]] * y\n    private$.inc()\n  },\n  \"mod\" = \\(x, y) {\n    y <- self$val_or_index(y)\n    self[[x]] <- self[[x]] %% y\n    private$.inc()\n  },\n  \"rcv\" = \\(x, y) {\n    if (self[[x]] != 0) {\n      print(self$last_sound)\n      break\n    }\n    private$.inc()\n  },\n  \"jgz\" = \\(x, y) {\n    if (self[[x]] > 0) private$.inc(y) else private$.inc()\n  }\n)\n\ncreate_assembly(registers, functions)$run(dt) |>\n  try(silent = TRUE)\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 3188\n```\n\n\n:::\n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

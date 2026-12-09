@@ -1,5 +1,7 @@
 ---
-title: "13: Knights of the Dinner Table"
+title: "Knights of the Dinner Table"
+format: html
+date: "2015-12-13"
 ---
 
 ```{r}

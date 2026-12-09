@@ -170,25 +170,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(data.table)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">library</span>(data.table)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'data.table'
+
+The following objects are masked from 'package:lubridate':
+
+    hour, isoweek, mday, minute, month, quarter, second, wday, week,
+    yday, year
+
+The following objects are masked from 'package:dplyr':
+
+    between, first, last
+
+The following object is masked from 'package:purrr':
+
+    transpose</code></pre>
+</div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">header =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"input.txt"</span>, <span class="at">header =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>This looks bad at first, but it’s not.</p>
 <section id="part-1" class="level2"><h2 class="anchored" data-anchor-id="part-1">Part 1</h2>
 <p>It took me a minute to figure out how I wanted to work with the data ranges. I started with <code>mutate</code> then <code>lapply</code> then quickly switched to <code>mapply</code>. From there it wrote itself. I then second-guessed my answer and divided by two because I thought I was double reporting the ranges. I cost myself a minute :(</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">mapply</span>(\(x, y) {</span>
-<span id="cb3-2"><a href="#cb3-2"></a>  x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(x, <span class="st">"-"</span>)))</span>
-<span id="cb3-3"><a href="#cb3-3"></a>  y <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(y, <span class="st">"-"</span>)))</span>
-<span id="cb3-4"><a href="#cb3-4"></a>  </span>
-<span id="cb3-5"><a href="#cb3-5"></a>  <span class="fu">all</span>(x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>] <span class="sc">%in%</span> y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>]) <span class="sc">|</span> <span class="fu">all</span>(y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>] <span class="sc">%in%</span> x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>])</span>
-<span id="cb3-6"><a href="#cb3-6"></a>}, dt<span class="sc">$</span>V1, dt<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
-<span id="cb3-7"><a href="#cb3-7"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="#cb3-8"></a>  <span class="fu">table</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-9"><a href="#cb3-9"></a>  .[<span class="st">"TRUE"</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="fu">mapply</span>(\(x, y) {</span>
+<span id="cb6-2"><a href="#cb6-2"></a>  x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(x, <span class="st">"-"</span>)))</span>
+<span id="cb6-3"><a href="#cb6-3"></a>  y <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(y, <span class="st">"-"</span>)))</span>
+<span id="cb6-4"><a href="#cb6-4"></a>  </span>
+<span id="cb6-5"><a href="#cb6-5"></a>  <span class="fu">all</span>(x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>] <span class="sc">%in%</span> y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>]) <span class="sc">|</span> <span class="fu">all</span>(y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>] <span class="sc">%in%</span> x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>])</span>
+<span id="cb6-6"><a href="#cb6-6"></a>}, dt<span class="sc">$</span>V1, dt<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8"></a>  <span class="fu">table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-9"><a href="#cb6-9"></a>  .[<span class="st">"TRUE"</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>TRUE 
  532 </code></pre>
@@ -197,15 +226,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
 <p>38 seconds for part 2! I just had to change <code>all</code> to <code>any</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="fu">mapply</span>(\(x, y) {</span>
-<span id="cb5-2"><a href="#cb5-2"></a>  x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(x, <span class="st">"-"</span>)))</span>
-<span id="cb5-3"><a href="#cb5-3"></a>  y <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(y, <span class="st">"-"</span>)))</span>
-<span id="cb5-4"><a href="#cb5-4"></a>  </span>
-<span id="cb5-5"><a href="#cb5-5"></a>  <span class="fu">any</span>(x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>] <span class="sc">%in%</span> y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>]) <span class="sc">|</span> <span class="fu">any</span>(y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>] <span class="sc">%in%</span> x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>])</span>
-<span id="cb5-6"><a href="#cb5-6"></a>}, dt<span class="sc">$</span>V1, dt<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-8"><a href="#cb5-8"></a>  <span class="fu">table</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-9"><a href="#cb5-9"></a>  .[<span class="st">"TRUE"</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="fu">mapply</span>(\(x, y) {</span>
+<span id="cb8-2"><a href="#cb8-2"></a>  x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(x, <span class="st">"-"</span>)))</span>
+<span id="cb8-3"><a href="#cb8-3"></a>  y <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(y, <span class="st">"-"</span>)))</span>
+<span id="cb8-4"><a href="#cb8-4"></a>  </span>
+<span id="cb8-5"><a href="#cb8-5"></a>  <span class="fu">any</span>(x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>] <span class="sc">%in%</span> y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>]) <span class="sc">|</span> <span class="fu">any</span>(y[<span class="dv">1</span>]<span class="sc">:</span>y[<span class="dv">2</span>] <span class="sc">%in%</span> x[<span class="dv">1</span>]<span class="sc">:</span>x[<span class="dv">2</span>])</span>
+<span id="cb8-6"><a href="#cb8-6"></a>}, dt<span class="sc">$</span>V1, dt<span class="sc">$</span>V2) <span class="sc">|&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8"></a>  <span class="fu">table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb8-9"><a href="#cb8-9"></a>  .[<span class="st">"TRUE"</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>TRUE 
  854 </code></pre>

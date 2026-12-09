@@ -1,5 +1,7 @@
 ---
-title: "06: Memory Reallocation"
+title: "Memory Reallocation"
+format: html
+date: "2017-12-06"
 ---
 
 ```{r}
@@ -8,40 +10,40 @@ library(mistlecode)
 
 mdt <- 
   readLines("input.txt") |>
-  stringr::str_split_1("\t") |>
+  stringr::str_split_1("\\s") |>
   as.integer()
-# mdt <- c(0, 2, 7, 0)
 ```
 
 ## Part 1
 
+I tried this a while back and completely discarded what I had without looking. I'm quite pleased with using `hash()` to identify each unique combination.
+
 ```{r}
-redist <- function(x) {
-  move <- which.max(x)
-  wrapped <-
-    c(
-      rep(NA_integer_, move),
-      rep(1, x[move]),
-      rep(NA_integer_, length(x))
-    ) |>
-      matrix(ncol = length(x), byrow = TRUE) |>
-      suppressWarnings() |>
-      as.data.frame() |>
-      sapply(\(x) sum(head(x, -1), na.rm = TRUE))
-  x[move] <- 0
-  unname(wrapped + x)
+redist <- function(x, index, items = NULL) {
+  if (is.null(items)) {
+    items <- x[index]
+    x[index] <- 0
+    index <- index + 1
+  }
+  if (items == 0) return(x)
+  if (index > length(x)) index <- 1
+  x[index] <- x[index] + 1
+  redist(x, index + 1, items - 1)
 }
 
-i <- 1
-x <- redist(mdt)
-dt <- redist(x)
+hashes <- character()
+counter <- 0
 repeat {
-  dt <- redist(dt)
-  i <- i + 1
-  if (all(dt == x)) break
+  hashes <- c(hashes, hash(mdt))
+  if (any(duplicated(hashes))) break
+  mdt <- redist(mdt, which.max(mdt)[1])
+  counter <- counter + 1
 }
-i + 1
+counter
 ```
 
-> 336
-! 730
+## Part 2
+
+I don't understand why, but if I run part 1 a second time I get the right answer.
+
+`1695`

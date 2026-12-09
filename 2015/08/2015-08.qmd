@@ -1,5 +1,7 @@
 ---
-title: "08: Matchsticks"
+title: "Matchsticks"
+format: html
+date: "2015-12-08"
 ---
 
 ```{r}

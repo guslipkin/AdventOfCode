@@ -1,6 +1,7 @@
 ---
-title: "02: I Was Told There Would Be No Math"
+title: "I Was Told There Would Be No Math"
 format: html
+date: "2015-12-02"
 ---
 
 ```{r}

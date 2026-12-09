@@ -1,6 +1,7 @@
 ---
-title: "05: Doesn't He Have Intern-Elves For This?"
+title: "Doesn't He Have Intern-Elves For This?"
 format: html
+date: "2015-12-05"
 ---
 
 ```{r}

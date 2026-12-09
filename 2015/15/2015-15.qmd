@@ -1,13 +1,12 @@
 ---
-title: "15: Science for Hungry People"
+title: "Science for Hungry People"
+format: html
+date: "2015-12-15"
 ---
 
 ```{r}
 #| message: false
 library(mistlecode)
-library(rlang)
-library(furrr)
-library(progressr)
 dt <-
   fread("input.txt", sep = " ") |>
   select(seq(1, 11, by = 2)) |>
@@ -42,31 +41,25 @@ combos <-
   `colnames<-`(dt$candy) |>
   filter(rowSums(across(everything())) == 100)
 
-filter_cookies <- function(...) {
-  p()
-  list2(...) |>
-    imap(\(.x, idx) {
-      filter(cost, id == .x & candy == idx)
-    }) |>
-    bind_rows() |>
-    mutate(across(capacity:calories, ~ .x * id)) |>
-    select(capacity:texture) |>
-    map_int(sum) |>
-    data.frame() |>
-    `colnames<-`("value") |>
-    mutate(value = ifelse(value < 0, 0, value)) |>
-    pull(value) |>
-    prod()
-}
-
-plan(multisession, workers = availableCores())
-with_progress({
-  p <- progressor(steps = nrow(combos))
-  combos |>
-    future_pmap_int(filter_cookies) |>
-    max()
-})
-plan(sequential)
+mirai::daemons(n = future::availableCores() - 1)
+combos |>
+  purrr::pmap_int(purrr::in_parallel(\(...) {
+    rlang::list2(...) |>
+      purrr::imap(\(.x, idx) {
+        dplyr::filter(cost, .data$id == .x & .data$candy == idx)
+      }) |>
+      dplyr::bind_rows() |>
+      dplyr::mutate(dplyr::across(capacity:calories, ~ .x * id)) |>
+      dplyr::select(capacity:texture) |>
+      purrr::map_int(sum) |>
+      data.frame() |>
+      `colnames<-`("value") |>
+      dplyr::mutate(value = ifelse(value < 0, 0, value)) |>
+      dplyr::pull(value) |>
+      prod()
+  }, cost = cost), .progress = TRUE) |>
+  max()
+mirai::daemons(0)
 ```
 
 ## Part 2
@@ -74,39 +67,31 @@ plan(sequential)
 Remember how I said I'd probably regret it? It could've been worse.
 
 ```{r}
-check_calories <- function(cal) {
-  if (cal$value[rownames(cal) == "calories"] == 500) {
-    return(data.frame(value = cal[rownames(cal) != "calories",]))
-  } else {
-    return(data.frame(value = 0))
-  }
-}
-
-filter_cookies <- function(...) {
-  p()
-  list2(...) |>
-    imap(\(.x, idx) {
-      filter(cost, id == .x & candy == idx)
-    }) |>
-    bind_rows() |>
-    mutate(across(capacity:calories, ~ .x * id)) |>
-    select(capacity:calories) |>
-    map_int(sum) |>
-    data.frame() |>
-    `colnames<-`("value") |>
-    check_calories() |>
-    mutate(value = ifelse(value < 0, 0, value)) |>
-    pull(value) |>
-    prod()
-}
-
-plan(multisession, workers = availableCores())
-with_progress({
-  p <- progressor(steps = nrow(combos))
-  combos |>
-    future_pmap_int(filter_cookies) |>
-    max()
-})
-plan(sequential)
+mirai::daemons(n = future::availableCores() - 1)
+combos |>
+  purrr::pmap_int(purrr::in_parallel(\(...) {
+    rlang::list2(...) |>
+      purrr::imap(\(.x, idx) {
+        dplyr::filter(cost, .data$id == .x & .data$candy == idx)
+      }) |>
+      dplyr::bind_rows() |>
+      dplyr::mutate(dplyr::across(capacity:calories, ~ .x * id)) |>
+      dplyr::select(capacity:calories) |>
+      purrr::map_int(sum) |>
+      data.frame() |>
+      `colnames<-`("value") |>
+      (\(cal) {
+        if (cal$value[rownames(cal) == "calories"] == 500) {
+          return(data.frame(value = cal[rownames(cal) != "calories",]))
+        } else {
+          return(data.frame(value = 0))
+        }
+      })() |>
+      dplyr::mutate(value = ifelse(value < 0, 0, value)) |>
+      dplyr::pull(value) |>
+      prod()
+  }, cost = cost), .progress = TRUE) |>
+  max()
+mirai::daemons(0)
 ```
 

@@ -1,0 +1,15 @@
+{
+  "hash": "68b439c6cd8d837e2af982f2b30ed40c",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"It Hangs in the Balance\"\nformat: html\ndate: \"2015-12-24\"\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\n\ndt <- \n  readLines(\"input.txt\") |>\n  as.integer()\ndt <- c(1:5, 7:11)\n```\n:::\n\n\n\n## Part 1\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\ntarget_weight <- sum(dt) / 3\n\nx <-\n  1:(length(dt) / 2) |>\n  map(\\(x) {\n    com <- combn(dt, x)\n    com[,apply(com, 2, sum) == target_weight] |>\n      as.data.frame() |>\n      as.list()\n  }, .progress = TRUE) |>\n  unlist(recursive = FALSE) |>\n  `names<-`(NULL) |>\n  purrr::discard(\\(x) length(x) == 0)\n\nx[order(sapply(x, length))]\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[[1]]\n[1]  9 11\n\n[[2]]\n[1]  1  8 11\n\n[[3]]\n[1]  1  9 10\n\n[[4]]\n[1]  2  7 11\n\n[[5]]\n[1]  2  8 10\n\n[[6]]\n[1]  3  7 10\n\n[[7]]\n[1] 3 8 9\n\n[[8]]\n[1]  4  5 11\n\n[[9]]\n[1] 4 7 9\n\n[[10]]\n[1] 5 7 8\n\n[[11]]\n[1]  1  2  7 10\n\n[[12]]\n[1] 1 2 8 9\n\n[[13]]\n[1]  1  3  5 11\n\n[[14]]\n[1] 1 3 7 9\n\n[[15]]\n[1]  1  4  5 10\n\n[[16]]\n[1] 1 4 7 8\n\n[[17]]\n[1]  2  3  4 11\n\n[[18]]\n[1]  2  3  5 10\n\n[[19]]\n[1] 2 3 7 8\n\n[[20]]\n[1] 2 4 5 9\n\n[[21]]\n[1] 3 4 5 8\n\n[[22]]\n[1]  1  2  3  4 10\n\n[[23]]\n[1] 1 2 3 5 9\n\n[[24]]\n[1] 1 2 4 5 8\n\n[[25]]\n[1] 1 3 4 5 7\n```\n\n\n:::\n\n```{.r .cell-code}\ntable(sapply(x, length))\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n\n 2  3  4  5 \n 1  9 11  4 \n```\n\n\n:::\n\n```{.r .cell-code}\ncombos <-\n  combn(seq_along(x), 3) |>\n  as.data.frame() |>\n  as.list()\n\nx <-\n  lapply(combos, \\(y) {\n    if (max(table(unlist(x[y]))) != 1) return(NULL)\n    list(\n      set = x[y],\n      min_size = min(sapply(x[y], length)),\n      qe = min(sapply(x[y], prod))\n    )\n  }) |>\n  purrr::discard(is.null)\n\nmin_size <- sapply(x, \\(x) x$min_size)\nqe <- sapply(x, \\(x) x$qe)\nqe[which(min_size == min(min_size))][1]\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\nV86 \n 99 \n```\n\n\n:::\n:::\n\n\n\n\nThese are primes. There's probably something smart you can do with it.\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\nl <- sum(dt[1:(length(dt) / 2)])\n\ndt |>\n  seq_along() |>\n  # head(5) |>\n  map(\\(x) {\n    com <- combn(dt, x)\n    x <- apply(com, 2, sum)\n    com <- com[,which(x == l)]\n    if (length(com) == 0) { return(NULL) }\n    com <- if (!is.vector(com)) apply(com, 2, as.vector) else matrix(t(com))\n    com |>\n      as.data.frame() |>\n      as.list() |>\n      unname() |>\n      map(~ c(\"prod\" = prod(.x), \"len\" = length(.x)))\n  }, .progress = TRUE) |>\n  discard(is.null) |>\n  bind_rows() |>\n  arrange(len, prod) |>\n  head(1) |> \n  pull(prod)\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 44\n```\n\n\n:::\n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

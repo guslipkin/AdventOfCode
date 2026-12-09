@@ -172,47 +172,50 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header><div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(stringr)</span>
 <span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(data.table)</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-4"><a href="#cb1-4"></a></span>
-<span id="cb1-5"><a href="#cb1-5"></a>dt <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="st">"input.txt"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6"></a></span>
-<span id="cb1-7"><a href="#cb1-7"></a>coords <span class="ot">&lt;-</span> dt[<span class="fu">grepl</span>(<span class="st">"[0-9]{1,4},[0-9]{1,4}"</span>, dt)]</span>
-<span id="cb1-8"><a href="#cb1-8"></a>coords <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">str_split</span>(coords, <span class="st">","</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb1-9"><a href="#cb1-9"></a>coords <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">sapply</span>(coords, as.numeric))</span>
-<span id="cb1-10"><a href="#cb1-10"></a>coords <span class="ot">&lt;-</span> coords <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb1-11"><a href="#cb1-11"></a></span>
-<span id="cb1-12"><a href="#cb1-12"></a>folds <span class="ot">&lt;-</span> <span class="fu">str_remove_all</span>(dt[<span class="fu">grepl</span>(<span class="st">"fold along"</span>, dt)], <span class="st">"fold along "</span>)</span>
-<span id="cb1-13"><a href="#cb1-13"></a>folds <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">str_split</span>(folds, <span class="st">"="</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb1-14"><a href="#cb1-14"></a>folds<span class="sc">$</span>X2 <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(folds<span class="sc">$</span>X2)</span>
-<span id="cb1-15"><a href="#cb1-15"></a></span>
-<span id="cb1-16"><a href="#cb1-16"></a>paper <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb1-17"><a href="#cb1-17"></a>                <span class="at">nrow =</span> (<span class="fu">max</span>(folds<span class="sc">$</span>X2[folds<span class="sc">$</span>X1 <span class="sc">==</span> <span class="st">"y"</span>]) <span class="sc">*</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>,</span>
-<span id="cb1-18"><a href="#cb1-18"></a>                <span class="at">ncol =</span> (<span class="fu">max</span>(folds<span class="sc">$</span>X2[folds<span class="sc">$</span>X1 <span class="sc">==</span> <span class="st">"x"</span>]) <span class="sc">*</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>)</span>
-<span id="cb1-19"><a href="#cb1-19"></a><span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(coords)) { paper[coords<span class="sc">$</span>X2[r], coords<span class="sc">$</span>X1[r]] <span class="ot">&lt;-</span> <span class="cn">TRUE</span> }</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ purrr     1.2.2
+✔ forcats   1.0.0     ✔ readr     2.1.5
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::between()     masks data.table::between()
+✖ dplyr::filter()      masks stats::filter()
+✖ dplyr::first()       masks data.table::first()
+✖ lubridate::hour()    masks data.table::hour()
+✖ lubridate::isoweek() masks data.table::isoweek()
+✖ dplyr::lag()         masks stats::lag()
+✖ dplyr::last()        masks data.table::last()
+✖ lubridate::mday()    masks data.table::mday()
+✖ lubridate::minute()  masks data.table::minute()
+✖ lubridate::month()   masks data.table::month()
+✖ lubridate::quarter() masks data.table::quarter()
+✖ lubridate::second()  masks data.table::second()
+✖ purrr::transpose()   masks data.table::transpose()
+✖ lubridate::wday()    masks data.table::wday()
+✖ lubridate::week()    masks data.table::week()
+✖ lubridate::yday()    masks data.table::yday()
+✖ lubridate::year()    masks data.table::year()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="st">"input.txt"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2"></a></span>
+<span id="cb3-3"><a href="#cb3-3"></a>coords <span class="ot">&lt;-</span> dt[<span class="fu">grepl</span>(<span class="st">"[0-9]{1,4},[0-9]{1,4}"</span>, dt)]</span>
+<span id="cb3-4"><a href="#cb3-4"></a>coords <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">str_split</span>(coords, <span class="st">","</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb3-5"><a href="#cb3-5"></a>coords <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">sapply</span>(coords, as.numeric))</span>
+<span id="cb3-6"><a href="#cb3-6"></a>coords <span class="ot">&lt;-</span> coords <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb3-7"><a href="#cb3-7"></a></span>
+<span id="cb3-8"><a href="#cb3-8"></a>folds <span class="ot">&lt;-</span> <span class="fu">str_remove_all</span>(dt[<span class="fu">grepl</span>(<span class="st">"fold along"</span>, dt)], <span class="st">"fold along "</span>)</span>
+<span id="cb3-9"><a href="#cb3-9"></a>folds <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">str_split</span>(folds, <span class="st">"="</span>, <span class="at">simplify =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb3-10"><a href="#cb3-10"></a>folds<span class="sc">$</span>X2 <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(folds<span class="sc">$</span>X2)</span>
+<span id="cb3-11"><a href="#cb3-11"></a></span>
+<span id="cb3-12"><a href="#cb3-12"></a>paper <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-13"><a href="#cb3-13"></a>                <span class="at">nrow =</span> (<span class="fu">max</span>(folds<span class="sc">$</span>X2[folds<span class="sc">$</span>X1 <span class="sc">==</span> <span class="st">"y"</span>]) <span class="sc">*</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>,</span>
+<span id="cb3-14"><a href="#cb3-14"></a>                <span class="at">ncol =</span> (<span class="fu">max</span>(folds<span class="sc">$</span>X2[folds<span class="sc">$</span>X1 <span class="sc">==</span> <span class="st">"x"</span>]) <span class="sc">*</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-15"><a href="#cb3-15"></a><span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(coords)) { paper[coords<span class="sc">$</span>X2[r], coords<span class="sc">$</span>X1[r]] <span class="ot">&lt;-</span> <span class="cn">TRUE</span> }</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <section id="part-1" class="level2"><h2 class="anchored" data-anchor-id="part-1">Part 1</h2>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>fold <span class="ot">&lt;-</span> <span class="cf">function</span>(dir, n, paper) {</span>
-<span id="cb2-2"><a href="#cb2-2"></a>  <span class="cf">if</span> (dir <span class="sc">==</span> <span class="st">"x"</span>) {</span>
-<span id="cb2-3"><a href="#cb2-3"></a>    paper1 <span class="ot">&lt;-</span> paper[,<span class="dv">1</span><span class="sc">:</span>(n)]</span>
-<span id="cb2-4"><a href="#cb2-4"></a>    paper2 <span class="ot">&lt;-</span> paper[,(n<span class="sc">+</span><span class="dv">2</span>)<span class="sc">:</span><span class="fu">ncol</span>(paper)]</span>
-<span id="cb2-5"><a href="#cb2-5"></a>    paper2 <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(paper2, <span class="dv">1</span>, rev))</span>
-<span id="cb2-6"><a href="#cb2-6"></a>  } <span class="cf">else</span> <span class="cf">if</span> (dir <span class="sc">==</span> <span class="st">"y"</span>) {</span>
-<span id="cb2-7"><a href="#cb2-7"></a>    paper1 <span class="ot">&lt;-</span> paper[<span class="dv">1</span><span class="sc">:</span>(n),]</span>
-<span id="cb2-8"><a href="#cb2-8"></a>    paper2 <span class="ot">&lt;-</span> paper[(n<span class="sc">+</span><span class="dv">2</span>)<span class="sc">:</span><span class="fu">nrow</span>(paper), ]</span>
-<span id="cb2-9"><a href="#cb2-9"></a>    paper2 <span class="ot">&lt;-</span> <span class="fu">apply</span>(paper2, <span class="dv">2</span>, rev)</span>
-<span id="cb2-10"><a href="#cb2-10"></a>  }</span>
-<span id="cb2-11"><a href="#cb2-11"></a></span>
-<span id="cb2-12"><a href="#cb2-12"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(paper1 <span class="sc">|</span> paper2, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>))</span>
-<span id="cb2-13"><a href="#cb2-13"></a>}</span>
-<span id="cb2-14"><a href="#cb2-14"></a></span>
-<span id="cb2-15"><a href="#cb2-15"></a>folded <span class="ot">&lt;-</span> <span class="fu">fold</span>(folds<span class="sc">$</span>X1[<span class="dv">1</span>], folds<span class="sc">$</span>X2[<span class="dv">1</span>], paper)</span>
-<span id="cb2-16"><a href="#cb2-16"></a><span class="fu">length</span>(<span class="fu">which</span>(folded))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] 684</code></pre>
-</div>
-</div>
-</section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>fold <span class="ot">&lt;-</span> <span class="cf">function</span>(dir, n, paper) {</span>
 <span id="cb4-2"><a href="#cb4-2"></a>  <span class="cf">if</span> (dir <span class="sc">==</span> <span class="st">"x"</span>) {</span>
@@ -224,32 +227,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-8"><a href="#cb4-8"></a>    paper2 <span class="ot">&lt;-</span> paper[(n<span class="sc">+</span><span class="dv">2</span>)<span class="sc">:</span><span class="fu">nrow</span>(paper), ]</span>
 <span id="cb4-9"><a href="#cb4-9"></a>    paper2 <span class="ot">&lt;-</span> <span class="fu">apply</span>(paper2, <span class="dv">2</span>, rev)</span>
 <span id="cb4-10"><a href="#cb4-10"></a>  }</span>
-<span id="cb4-11"><a href="#cb4-11"></a>  </span>
+<span id="cb4-11"><a href="#cb4-11"></a></span>
 <span id="cb4-12"><a href="#cb4-12"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(paper1 <span class="sc">|</span> paper2, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>))</span>
 <span id="cb4-13"><a href="#cb4-13"></a>}</span>
 <span id="cb4-14"><a href="#cb4-14"></a></span>
-<span id="cb4-15"><a href="#cb4-15"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(folds)) {</span>
-<span id="cb4-16"><a href="#cb4-16"></a>  paper <span class="ot">&lt;-</span> <span class="fu">fold</span>(folds<span class="sc">$</span>X1[i], folds<span class="sc">$</span>X2[i], paper)</span>
-<span id="cb4-17"><a href="#cb4-17"></a>  </span>
-<span id="cb4-18"><a href="#cb4-18"></a>  coordX <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb4-19"><a href="#cb4-19"></a>  coordY <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb4-20"><a href="#cb4-20"></a>  <span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(paper)) {</span>
-<span id="cb4-21"><a href="#cb4-21"></a>    <span class="cf">for</span>(c <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(paper)) {</span>
-<span id="cb4-22"><a href="#cb4-22"></a>      <span class="cf">if</span>(paper[r,c]) {</span>
-<span id="cb4-23"><a href="#cb4-23"></a>        coordX <span class="ot">&lt;-</span> <span class="fu">append</span>(coordX, r)</span>
-<span id="cb4-24"><a href="#cb4-24"></a>        coordY <span class="ot">&lt;-</span> <span class="fu">append</span>(coordY, c)</span>
-<span id="cb4-25"><a href="#cb4-25"></a>      }</span>
-<span id="cb4-26"><a href="#cb4-26"></a>    }</span>
-<span id="cb4-27"><a href="#cb4-27"></a>  }</span>
-<span id="cb4-28"><a href="#cb4-28"></a>  </span>
-<span id="cb4-29"><a href="#cb4-29"></a>  points <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">cbind</span>(coordX, coordY)) <span class="sc">%&gt;%</span></span>
-<span id="cb4-30"><a href="#cb4-30"></a>    <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb4-31"><a href="#cb4-31"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">x =</span> coordY, <span class="at">y =</span> <span class="sc">-</span>coordX)) <span class="sc">+</span></span>
-<span id="cb4-32"><a href="#cb4-32"></a>    <span class="fu">xlim</span>(<span class="dv">0</span>, <span class="fu">max</span>(<span class="fu">c</span>(coordX, coordY))) <span class="sc">+</span></span>
-<span id="cb4-33"><a href="#cb4-33"></a>    <span class="fu">ylim</span>(<span class="sc">-</span><span class="fu">max</span>(<span class="fu">c</span>(coordX, coordY)), <span class="dv">0</span>)</span>
-<span id="cb4-34"><a href="#cb4-34"></a>  <span class="cf">if</span>(i <span class="sc">==</span> <span class="fu">nrow</span>(folds))</span>
-<span id="cb4-35"><a href="#cb4-35"></a>    <span class="fu">print</span>(points)</span>
-<span id="cb4-36"><a href="#cb4-36"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb4-15"><a href="#cb4-15"></a>folded <span class="ot">&lt;-</span> <span class="fu">fold</span>(folds<span class="sc">$</span>X1[<span class="dv">1</span>], folds<span class="sc">$</span>X2[<span class="dv">1</span>], paper)</span>
+<span id="cb4-16"><a href="#cb4-16"></a><span class="fu">length</span>(<span class="fu">which</span>(folded))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 684</code></pre>
+</div>
+</div>
+</section><section id="part-2" class="level2"><h2 class="anchored" data-anchor-id="part-2">Part 2</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a>fold <span class="ot">&lt;-</span> <span class="cf">function</span>(dir, n, paper) {</span>
+<span id="cb6-2"><a href="#cb6-2"></a>  <span class="cf">if</span> (dir <span class="sc">==</span> <span class="st">"x"</span>) {</span>
+<span id="cb6-3"><a href="#cb6-3"></a>    paper1 <span class="ot">&lt;-</span> paper[,<span class="dv">1</span><span class="sc">:</span>(n)]</span>
+<span id="cb6-4"><a href="#cb6-4"></a>    paper2 <span class="ot">&lt;-</span> paper[,(n<span class="sc">+</span><span class="dv">2</span>)<span class="sc">:</span><span class="fu">ncol</span>(paper)]</span>
+<span id="cb6-5"><a href="#cb6-5"></a>    paper2 <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(paper2, <span class="dv">1</span>, rev))</span>
+<span id="cb6-6"><a href="#cb6-6"></a>  } <span class="cf">else</span> <span class="cf">if</span> (dir <span class="sc">==</span> <span class="st">"y"</span>) {</span>
+<span id="cb6-7"><a href="#cb6-7"></a>    paper1 <span class="ot">&lt;-</span> paper[<span class="dv">1</span><span class="sc">:</span>(n),]</span>
+<span id="cb6-8"><a href="#cb6-8"></a>    paper2 <span class="ot">&lt;-</span> paper[(n<span class="sc">+</span><span class="dv">2</span>)<span class="sc">:</span><span class="fu">nrow</span>(paper), ]</span>
+<span id="cb6-9"><a href="#cb6-9"></a>    paper2 <span class="ot">&lt;-</span> <span class="fu">apply</span>(paper2, <span class="dv">2</span>, rev)</span>
+<span id="cb6-10"><a href="#cb6-10"></a>  }</span>
+<span id="cb6-11"><a href="#cb6-11"></a>  </span>
+<span id="cb6-12"><a href="#cb6-12"></a>  <span class="fu">return</span>(<span class="fu">ifelse</span>(paper1 <span class="sc">|</span> paper2, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>))</span>
+<span id="cb6-13"><a href="#cb6-13"></a>}</span>
+<span id="cb6-14"><a href="#cb6-14"></a></span>
+<span id="cb6-15"><a href="#cb6-15"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(folds)) {</span>
+<span id="cb6-16"><a href="#cb6-16"></a>  paper <span class="ot">&lt;-</span> <span class="fu">fold</span>(folds<span class="sc">$</span>X1[i], folds<span class="sc">$</span>X2[i], paper)</span>
+<span id="cb6-17"><a href="#cb6-17"></a>  </span>
+<span id="cb6-18"><a href="#cb6-18"></a>  coordX <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb6-19"><a href="#cb6-19"></a>  coordY <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb6-20"><a href="#cb6-20"></a>  <span class="cf">for</span>(r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(paper)) {</span>
+<span id="cb6-21"><a href="#cb6-21"></a>    <span class="cf">for</span>(c <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(paper)) {</span>
+<span id="cb6-22"><a href="#cb6-22"></a>      <span class="cf">if</span>(paper[r,c]) {</span>
+<span id="cb6-23"><a href="#cb6-23"></a>        coordX <span class="ot">&lt;-</span> <span class="fu">append</span>(coordX, r)</span>
+<span id="cb6-24"><a href="#cb6-24"></a>        coordY <span class="ot">&lt;-</span> <span class="fu">append</span>(coordY, c)</span>
+<span id="cb6-25"><a href="#cb6-25"></a>      }</span>
+<span id="cb6-26"><a href="#cb6-26"></a>    }</span>
+<span id="cb6-27"><a href="#cb6-27"></a>  }</span>
+<span id="cb6-28"><a href="#cb6-28"></a>  </span>
+<span id="cb6-29"><a href="#cb6-29"></a>  points <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">cbind</span>(coordX, coordY)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-30"><a href="#cb6-30"></a>    <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb6-31"><a href="#cb6-31"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">x =</span> coordY, <span class="at">y =</span> <span class="sc">-</span>coordX)) <span class="sc">+</span></span>
+<span id="cb6-32"><a href="#cb6-32"></a>    <span class="fu">xlim</span>(<span class="dv">0</span>, <span class="fu">max</span>(<span class="fu">c</span>(coordX, coordY))) <span class="sc">+</span></span>
+<span id="cb6-33"><a href="#cb6-33"></a>    <span class="fu">ylim</span>(<span class="sc">-</span><span class="fu">max</span>(<span class="fu">c</span>(coordX, coordY)), <span class="dv">0</span>)</span>
+<span id="cb6-34"><a href="#cb6-34"></a>  <span class="cf">if</span>(i <span class="sc">==</span> <span class="fu">nrow</span>(folds))</span>
+<span id="cb6-35"><a href="#cb6-35"></a>    <span class="fu">print</span>(points)</span>
+<span id="cb6-36"><a href="#cb6-36"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure"><p><img src="2021-13_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
