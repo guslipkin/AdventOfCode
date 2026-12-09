@@ -1,0 +1,117 @@
+---
+title: "Foggy Forest"
+format: html
+date: "2026-12-03"
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+My `repeat` wasn't `break`ing properly and instead just erroring for a while and I was trying to fix it until I realized I was getting the right answer anyways and the proper `break` was just being polite. Submitted then went back and fixed it while stuck on part 2.
+
+```{r}
+m <-
+  'input.txt' |>
+  mistlecode::read_matrix()
+
+is_square <- function(r, c, size) {
+  corners <- c(
+    m[r, c],
+    m[r + size, c],
+    m[r, c + size],
+    m[r + size, c + size]
+  )
+  all(corners == '#')
+}
+
+count <- 0
+size <- 1
+r <- 1
+c <- 1
+repeat {
+  if (c + size > ncol(m)) {
+    c <- 1
+    r <- r + 1
+  } 
+  if (r + size > nrow(m)) {
+    r <- 1
+    c <- 1
+    size <- size + 1
+  }
+  if (size == min(ncol(m), nrow(m))) break
+  
+  if (is_square(r, c, size)) {
+    count <- count + 1
+  }
+  
+  if (c == ncol(m)) {
+    c <- 1
+    r <- r + 1
+  } else {
+    c <- c + 1
+  }
+}
+count
+```
+
+## Part 2
+
+I struggled a bit on this one. I first tried to rotate the matrix, but couldn't get the transpose right. Then I tried `dbscan()` and that didn't work because it captured everything that could be within distance including things that weren't squares (duh). I eventually came up with the below rules. Once I had those, I got stuck for a bit because I was double counting regular squares from both the top-left and top-right corners. Once I ensured the bottom-left was actually left of the bottom-right, I had a working solution.
+
+From current #:
+- Find another # down/right
+- Get the down/right distance to the #
+- Use the down/right distance to get the last two locations
+- If all four have #, it's a square
+
+```{r}
+count <- 0
+r <- 1
+c <- 1
+repeat {
+  r2 <- r
+  c2 <- c
+  
+  if (r >= nrow(m) & c >= ncol(m)) break
+  if (m[r, c] == '#') {
+    repeat {
+      if (c2 == ncol(m)) {
+        c2 <- c
+        r2 <- r2 + 1
+      } else {
+        c2 <- c2 + 1
+      }
+      if (r2 > nrow(m)) break
+
+      if (m[r2, c2] == '#') {
+        x <- c2 - c
+        y <- r2 - r
+        
+        bottom_left <- c(r + x, c - y)
+        bottom_right <- c(r2 + x, c2 - y)
+        if (all(c(bottom_left, bottom_right) > 0) &&
+            all(c(bottom_left[1], bottom_right[1]) <= nrow(m)) &&
+            bottom_left[1] < bottom_right[1] &&
+            m[bottom_left[1], bottom_left[2]] == '#' &&
+            m[bottom_right[1], bottom_right[2]] == '#') {
+          count <- count + 1
+        }
+      }
+    }
+  }
+  
+  if (c == ncol(m)) {
+    c <- 1
+    r <- r + 1
+  } else {
+    c <- c + 1
+  }
+}
+count
+```

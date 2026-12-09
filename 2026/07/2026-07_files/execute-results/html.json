@@ -1,0 +1,15 @@
+{
+  "hash": "c7f0a87f011b3433fd7608f251581315",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Lava Flows\"\nformat: html\ndate: \"2026-12-07\"\neditor_options: \n  chunk_output_type: console\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\n\noptions(scipen = 999)\n```\n:::\n\n\n\n## Part 1\n\n## Part 2\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

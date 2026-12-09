@@ -1,0 +1,15 @@
+{
+  "hash": "acf9bb8c8b85a61ebe6203abfe2b397c",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Obscured Airfield\"\nformat: html\ndate: \"2026-12-06\"\neditor_options: \n  chunk_output_type: console\n---\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mistlecode)\n\noptions(scipen = 999)\n```\n:::\n\n\n\n\n## Part 1\n\nI tried to plot it...\n\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\ng <-\n  'input2.txt' |>\n  readLines() |>\n  stringr::str_split('[\\\\-,]') |>\n  purrr::map(\\(x) {\n    list(rep(x[1], length(x) - 1), x[2:length(x)]) |>\n      unlist() |>\n      matrix(nrow = 2, byrow = TRUE) |>\n      as.vector()\n  }) |>\n  unlist() |>\n  igraph::make_graph()\nigraph::graph_center(g)\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n+ 1/9 vertex, named, from 14c2431:\n[1] 6\n```\n\n\n:::\n:::\n\n\n\n\n## Part 2\n\nI should've seen this coming.\n\n\n\n\n::: {.cell}\n\n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

@@ -1,0 +1,43 @@
+---
+title: "Obscured Airfield"
+format: html
+date: "2026-12-06"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+I tried to plot it...
+
+```{r}
+g <-
+  'input2.txt' |>
+  readLines() |>
+  stringr::str_split('[\\-,]') |>
+  purrr::map(\(x) {
+    list(rep(x[1], length(x) - 1), x[2:length(x)]) |>
+      unlist() |>
+      matrix(nrow = 2, byrow = TRUE) |>
+      as.vector()
+  }) |>
+  unlist() |>
+  igraph::make_graph()
+igraph::graph_center(g)
+```
+
+## Part 2
+
+I should've seen this coming.
+
+```{r}
+
+```
+

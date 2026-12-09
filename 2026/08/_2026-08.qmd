@@ -1,0 +1,71 @@
+---
+title: "Word Pass"
+format: html
+date: "2026-12-08"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+Not too bad. I started by trying to drop the beginning of the vector and that got confusing so I stopped and knew I'd regret it for part two.
+
+```{r}
+inp <- readLines('input2.txt')
+seed <- 
+  stringr::str_match(inp[1], '(Seed: )(\\w+)$')[,3] |>
+  stringr::str_split_1('')
+start <- 
+  stringr::str_match(inp[2], '(Password start: )(\\d+)$')[,3] |>
+  as.integer()
+len <-
+  stringr::str_match(inp[3], '(Password length: )(\\d+)$')[,3] |>
+  as.integer()
+
+index <- 1
+repeat {
+  if (length(seed) > start + len) break
+  potential <- sum(length(seed), index:length(seed))
+  seed <- c(seed, rev(seed[index + seq_len(index) - 1]))
+  index <- index + 1
+}
+seed[start:(start + len - 1)] |>
+  paste0(collapse = '')
+```
+
+
+## Part 2
+
+I don't think I need the middle bits? There's some sort of pattern here.
+
+```{r}
+#| eval: false
+#| include: false
+seed <- 
+  stringr::str_match(inp[1], '(Seed: )(\\w+)$')[,3] |>
+  stringr::str_split_1('')
+# start <- start + 100000000000000
+
+index <- 1
+repeat {
+  if (index == start) break
+  potential <- sum(length(seed), 1:length(seed))
+  if (potential >= start) {
+    seed 
+  } else {
+    seed <- c(seed[-1], rev(seed[1:index])) |>
+      head(start)
+  }
+  index <- index + 1
+}
+seed[1:len] |>
+  paste0(collapse = '')
+```
+

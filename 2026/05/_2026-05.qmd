@@ -1,0 +1,181 @@
+---
+title: "Rhythmic Factory"
+format: html
+date: "2026-12-05"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+This one was just tedious. And I got bit by `as.octmode() |> as.numeri()` doing the inverse of `as.octmode()` and so I had to throw the `as.character()` in the middle.
+
+```{r}
+butts <-
+  'input2.txt' |>
+  readLines() |>
+  stringr::str_split_1(' ') |>
+  stringr::str_remove_all('(\\[|\\])')
+
+funs <- list(
+  'append' = function(disp, val) {
+    if (disp == 0) {
+      val
+    } else {
+      paste0(disp, val, collapse = '') |> 
+        as.numeric()
+    }
+  },
+  'mult' = function(disp, val) {
+    if (disp != 0) disp * val else disp 
+  },
+  'div' = function(disp, val) {
+    floor(disp / val)
+  }, 
+  'replace' = function(disp, val) {
+    val <- as.character(val)
+    disp |>
+      as.character() |>
+      stringr::str_replace_all(val[1], val[2]) |>
+      as.numeric()
+  },
+  'oct' = function(disp) {
+    disp |>
+      as.octmode() |>
+      as.character() |>
+      as.numeric()
+  },
+  'bksp' = function(disp) {
+    if (nchar(disp) == 1) {
+      0
+    } else {
+      disp |>
+        as.character() |>
+        stringr::str_split_1('') |>
+        head(-1) |>
+        paste0(collapse = '') |>
+        as.numeric()
+    }
+  }
+)
+
+extract <- function(x, pattern) {
+  x |>
+    stringr::str_match_all('\\d+') |>
+    unlist() |>
+    as.numeric()
+}
+
+do_fun <- function(x, disp) {
+  ex <- extract(x)
+  if (grepl('^\\d+$', x)) funs[['append']](disp, ex)
+  else if (grepl('^\\*\\d+$', x)) funs[['mult']](disp, ex)
+  else if (grepl('^/\\d+$', x)) funs[['div']](disp, ex)
+  else if (grepl('^\\d+->\\d+$', x)) funs[['replace']](disp, ex)
+  else if (grepl('^oct$', x)) funs[['oct']](disp)
+  else if (grepl('^bksp$', x)) funs[['bksp']](disp)
+  else stop('error')
+}
+
+get_comb <- function(x, n) {
+  x |>
+    DescTools::CombSet(n, repl = TRUE, ord = TRUE) |>
+    (\(x) {
+      if (nrow(x) == 1) t(x) else x
+    })() |>
+    `colnames<-`(letters[1:n]) |>
+    tibble::as_tibble()
+}
+
+dplyr::bind_rows(
+  get_comb(butts, 1),
+  get_comb(butts, 2),
+  get_comb(butts, 3)
+) |>
+  purrr::pmap_int(\(a, b, c) {
+    disp <- 0
+    disp <- do_fun(a, disp)
+    if (!is.na(b)) {
+      disp <- do_fun(b, disp)
+    }
+    if (!is.na(c)) {
+      disp <- do_fun(c, disp)
+    }
+    disp
+  }) |>
+  unique() |> 
+  sort() |>
+  sum()
+```
+
+## Part 2
+
+save every input number and operation and remaining instructions and output into a lookup table
+
+or work backwards from 1-9999 and check if after the current operation, you have a number in the table
+
+```{r}
+#| eval: false
+#| include: false
+extract <- function(x, pattern) {
+  x |>
+    stringr::str_match_all('\\d+') |>
+    unlist() |>
+    as.numeric()
+}
+
+do_fun <- function(x, disp) {
+  ex <- extract(x)
+  new_disp <-
+    if (grepl('^\\d+$', x)) funs[['append']](disp, ex)
+    else if (grepl('^\\*\\d+$', x)) funs[['mult']](disp, ex)
+    else if (grepl('^/\\d+$', x)) funs[['div']](disp, ex)
+    else if (grepl('^\\d+->\\d+$', x)) funs[['replace']](disp, ex)
+    else if (grepl('^oct$', x)) funs[['oct']](disp)
+    else if (grepl('^bksp$', x)) funs[['bksp']](disp)
+    else stop('error')
+  if (new_disp > 9999) disp else new_disp
+}
+
+get_comb <- function(x, n) {
+  x |>
+    DescTools::CombSet(n, repl = TRUE, ord = TRUE) |>
+    (\(x) {
+      if (nrow(x) == 1) t(x) else x
+    })() |>
+    `colnames<-`(letters[1:n]) |>
+    tibble::as_tibble()
+}
+
+press <- function(x, disp = 0, pos = 1) {
+  if (pos > length(x)) return(disp)
+  press(x, do_fun(x[pos], disp), pos + 1)
+}
+
+numbers <- integer()
+n <- 1
+repeat {
+  b <- get_comb(butts, n)
+  len <- length(numbers)
+  numbers <- 
+    1:nrow(b) |>
+    purrr::map_int(\(x) {
+      b[x,] |>
+        unlist() |>
+        press()
+    }, .progress = TRUE) |>
+    unique() |>
+    union(numbers)
+  if (length(numbers) > len) n <- n + 1 else break
+}
+numbers |>
+  unique() |>
+  sum()
+```

@@ -1,0 +1,93 @@
+---
+title: "Laboratories"
+format: html
+date: "2025-12-07"
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+Tried doing this with recursion instead of nested loops and it was too big so that's why I have a `repeat` that looks like that...
+
+```{r}
+lab <- mistlecode::read_matrix('input.txt')
+
+r <- 1
+y <- 1
+count <- 0
+repeat {
+  if (r == nrow(lab) - 1 & y == ncol(lab)) break
+  
+  x <- lab[r, y]
+  below_x <- lab[r + 1, y]
+  if (x == 'S' | (x == '|' & below_x == '.')) {
+    lab[r + 1, y] <- '|'
+  } else if (x == '|' & below_x == '^') {
+    lab[r + 1, y + c(-1, 1)] <- '|'
+    count <- count + 1
+  }
+
+  if (y == ncol(lab)) {
+    y <- 1
+    r <- r + 1
+  } else {
+    y <- y + 1
+  }
+}
+count
+```
+
+## Part 2
+
+```{r}
+lab
+
+beam <- 
+  which(lab == '|', arr.ind = TRUE) |> 
+  tibble::as_tibble() |>
+  dplyr::arrange(.data$row, .data$col)
+
+index <- 1
+traverse <- function(section = beam, index = 1, count = 0) {
+  if (index > nrow(section)) 
+  r <- section$row[index]
+  c <- section$col[index]
+  nxt <-
+    dplyr::filter(
+      beam,
+      .data$row == r + 1,
+      .data$col %in% c(c - 1, c + 1)
+    )
+}
+```
+
+
+```{r}
+lab
+
+beam <- 
+  which(lab == '|', arr.ind = TRUE) |> 
+  tibble::as_tibble() |>
+  dplyr::arrange(.data$row, .data$col)
+
+traverse <- function(section = beam, index = 1, count = 0) {
+  r <- section$row[1]
+  c <- section$col[1]
+  if (r == nrow(lab)) return(count)
+  nxt <-
+    dplyr::filter(
+      beam,
+      .data$row == r + 1,
+      .data$col %in% c(c - 1, c + 1)
+    )
+  if (nrow(nxt) == 0) traverse(beam, count + 1) else traverse(section[-1,], count + 1)
+}
+
+traverse(beam)
+```

@@ -1,0 +1,86 @@
+---
+title: "Lava Flows"
+format: html
+date: "2026-12-07"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+## Part 1
+
+```{r}
+#| eval: false
+#| include: false
+node <- S7::new_class(
+  name = 'node',
+  properties = list(
+    'name' = S7::class_character,
+    'x' = S7::class_any,
+    'y' = S7::class_any,
+    'between' = S7::class_any,
+    'distance_name' = S7::class_character,
+    'distance_x' = S7::class_any,
+    'distance_y' = S7::class_any
+  )
+)
+nodes <-
+  '2026/07/input2.txt' |>
+  readLines() |>
+  purrr::map(\(x) {
+    n <- if (grepl('is at', x)) {
+      x <-
+        x |>
+        stringr::str_match('(\\w+)( is at )(\\d+),(\\d+)') |>
+        unlist() |>
+        as.vector()
+      node(name = x[2], x = as.integer(x[4]), y = as.integer(x[5]))
+    } else if (grepl('is between', x)) {
+      x <- 
+        x |>
+        stringr::str_match('(\\w+)( is between )(\\w+)( and )(\\w+)') |>
+        unlist() |>
+        as.vector()
+      node(name = x[2], between = x[c(4, 6)])
+    } else {
+      x <-
+        x |>
+        stringr::str_match('(\\w+)( is \\+?)([\\+\\-]\\d+)(,)([\\+\\-]\\d+)( from )(\\w+)') |>
+        unlist() |>
+        as.vector() |>
+        stringr::str_remove_all('\\+')
+      node(
+        name = x[2], distance_name = x[8], 
+        distance_x = as.integer(x[4]), distance_y = as.integer(x[6])
+      )
+    }
+    n |>
+      list() |>
+      setNames(n@name)
+  }) |>
+  unlist(recursive = FALSE)
+
+index <- 1
+repeat {
+  if (!is.null(nodes$SHOVEL@x)) break
+  if (index > length(nodes)) index <- 1
+  
+  if (is.null(nodes[[index]]@x)) {
+    if (!is.null(nodes[[index]]@distance_name) & !is.null(nodes[[nodes[[index]]@distance_name]]@x)) {
+      nodes[[index]]@x <- nodes[[nodes[[index]]@distance_name]]@x + nodes[[index]]@distance_x
+      nodes[[index]]@y <- nodes[[nodes[[index]]@distance_name]]@y + nodes[[index]]@distance_y
+    }
+  }
+  
+  index <- index + 1
+}
+```
+
+
+## Part 2
