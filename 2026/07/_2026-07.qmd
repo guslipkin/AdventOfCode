@@ -15,9 +15,9 @@ options(scipen = 999)
 
 ## Part 1
 
+I was not careful about the lot of extra unrelated instructions.
+
 ```{r}
-#| eval: false
-#| include: false
 node <- S7::new_class(
   name = 'node',
   properties = list(
@@ -25,7 +25,7 @@ node <- S7::new_class(
     'x' = S7::class_any,
     'y' = S7::class_any,
     'between' = S7::class_any,
-    'distance_name' = S7::class_character,
+    'distance_name' = S7::class_any,
     'distance_x' = S7::class_any,
     'distance_y' = S7::class_any
   )
@@ -66,21 +66,70 @@ nodes <-
   }) |>
   unlist(recursive = FALSE)
 
-index <- 1
-repeat {
-  if (!is.null(nodes$SHOVEL@x)) break
-  if (index > length(nodes)) index <- 1
-  
-  if (is.null(nodes[[index]]@x)) {
-    if (!is.null(nodes[[index]]@distance_name) & !is.null(nodes[[nodes[[index]]@distance_name]]@x)) {
-      nodes[[index]]@x <- nodes[[nodes[[index]]@distance_name]]@x + nodes[[index]]@distance_x
-      nodes[[index]]@y <- nodes[[nodes[[index]]@distance_name]]@y + nodes[[index]]@distance_y
+nodes <-
+  nodes |>
+  names() |>
+  unique() |>
+  purrr::map(\(n) {
+    overlaps <- nodes[names(nodes) == n] 
+    if (length(overlaps) > 1) {
+      overlaps |>
+        purrr::discard(\(x) {
+          x |>
+            S7::props() |>
+            tail(-1) |>
+            purrr::map_lgl(\(y) { is.null(y) || length(y) == 0 }) |>
+            all()
+        })
+    } else {
+      overlaps
     }
+  }) |>
+  unlist(recursive = FALSE)
+
+find <- function(nodes, what) {
+  index <- 1
+  repeat {
+    if (!is.null(nodes[[what]]@x)) break
+    if (index > length(nodes)) index <- 1
+    
+    if (is.null(nodes[[index]]@x)) {
+      if (
+        is.null(nodes[[index]]@between) && 
+        !is.null(nodes[[nodes[[index]]@distance_name]]) && 
+        !is.null(nodes[[nodes[[index]]@distance_name]]@x)
+        ) {
+        nodes[[index]]@x <- nodes[[nodes[[index]]@distance_name]]@x + nodes[[index]]@distance_x
+        nodes[[index]]@y <- nodes[[nodes[[index]]@distance_name]]@y + nodes[[index]]@distance_y
+      } else if (
+        !is.null(nodes[[index]]@between) && 
+        !is.null(nodes[[nodes[[index]]@between[1]]]) && 
+        !is.null(nodes[[nodes[[index]]@between[2]]]) && 
+        !is.null(nodes[[nodes[[index]]@between[1]]]@x) && 
+        !is.null(nodes[[nodes[[index]]@between[2]]]@x)
+      ) {
+        nodes[[index]]@x <- 
+          (nodes[[nodes[[index]]@between[1]]]@x + nodes[[nodes[[index]]@between[2]]]@x) / 2
+        nodes[[index]]@y <- 
+          (nodes[[nodes[[index]]@between[1]]]@y + nodes[[nodes[[index]]@between[2]]]@y) / 2
+      }
+    }
+    
+    index <- index + 1
   }
-  
-  index <- index + 1
+  nodes
 }
+nodes <- find(nodes, 'SHOVEL')
+glue::glue('{nodes$SHOVEL@x},{nodes$SHOVEL@y}')
 ```
 
 
 ## Part 2
+
+Recursion is probably best :(. Some nodes are only listed as such:
+
+- A is x,y from X
+- B is between C and X
+- B is between D and E
+
+So you have to work backwards to find X by doing math :(

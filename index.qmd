@@ -38,7 +38,7 @@ Welcome to my Advent of Code ~~blog~~ book! All of my solutions are in R with va
 #| include: false
 library(quarto)
 years <- c(2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)
-stars <- c(  43,   18,   18,   12,    8,   23,   26,   28,   16,   19,   15,    9)
+stars <- c(  43,   18,   18,   12,    8,   23,   26,   28,   16,   20,   15,   10)
 
 mapply(\(y, s) {
   c("star" = rev(seq_len(s))) |>

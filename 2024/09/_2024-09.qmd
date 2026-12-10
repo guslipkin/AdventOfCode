@@ -1,0 +1,93 @@
+---
+title: "Disk Fragmenter"
+format: html
+date: "2024-12-09"
+---
+
+```{r}
+#| message: false
+library(mistlecode)
+
+options(scipen = 999)
+```
+
+```{r}
+disk <-
+  'input2.txt' |>
+  readLines() |>
+  stringr::str_split_1('') |>
+  as.integer()
+```
+
+## Part 1
+
+Believe it or not, I started with recursion and got a stack heap error so I did a little `repeat`.
+
+```{r}
+digest <- function(x) {
+  repeat {
+    if (!any(x == '')) return(x)
+    x[which(x == '')[1]] <- x[length(x)]
+    x <- head(x, -1)
+  }
+}
+
+disk |>
+  seq_along() |>
+  purrr::map(\(x) {
+    y <- if (x %% 2 == 0) '' else (x - 1) %/% 2
+    rep(y, disk[x])
+  }, .progress = TRUE) |>
+  unlist() |>
+  digest() |>
+  as.numeric() |>
+  purrr::imap_int(\(x, idx) {
+    x * (idx - 1)
+  }) |>
+  sum()
+```
+
+## Part 2
+
+```{r}
+digest2 <- function(x) {
+  index <- 0
+  repeat {
+    if (length(x) - index == 0) return(x)
+    replace <- which(grepl('_', x) & nchar(x) >= nchar(x[length(x) - index]))[1]
+    if (!is.na(replace) && replace < which(x == x[length(x) - index])[1]) {
+      x <- append(
+        x = x,
+        values = c(x[length(x) - index], rep('_', nchar(x[replace]) - nchar(x[length(x) - index]))),
+        after = replace
+      )
+      x <- x[-replace]
+      x[length(x) - index] <- '_' |> rep(nchar(x[replace])) |> paste0(collapse = '')
+    }
+    index <- index + 1
+    x
+  }
+}
+
+disk |>
+  seq_along() |>
+  purrr::map(\(x) {
+    y <- if (x %% 2 == 0) '_' else (x - 1) %/% 2
+    y |>
+      rep(disk[x]) |>
+      paste0(collapse = '')
+  }, .progress = TRUE) |>
+  unlist() |>
+  purrr::discard(\(x) x == '') |>
+  digest2() |>
+  stringr::str_replace_all('_', '0') |>
+  stringr::str_split('') |>
+  unlist() |>
+  as.numeric() |>
+  purrr::imap_int(\(x, idx) {
+    x * (idx - 1)
+  }) |>
+  sum()
+```
+
+> 110196493619
